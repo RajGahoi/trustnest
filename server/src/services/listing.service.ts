@@ -407,6 +407,33 @@ export class ListingService {
     return rows.map(r => this.hydrateListing(r));
   }
 
+  public static revealListingContact(listingId: string, buyer: { id: string; name: string; email: string; phone: string }) {
+    const db = getDatabase();
+    const listing = db.prepare("SELECT id, title, seller_id, seller_phone, seller_email FROM listings WHERE id = ? AND status = 'PUBLISHED'").get(listingId) as any;
+    if (!listing) throw new AppError('Listing not found.', 404, 'LISTING_NOT_FOUND');
+    if (listing.seller_id === buyer.id) throw new AppError('You cannot reveal your own listing contact.', 403, 'SELF_CONTACT_REVEAL');
+
+    const now = new Date();
+    const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+    const revealId = `reveal-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
+    const inserted = db.prepare(`
+      INSERT INTO contact_reveals (id, listing_id, buyer_id, created_at)
+      SELECT ?, ?, ?, ?
+      WHERE (SELECT COUNT(*) FROM contact_reveals WHERE buyer_id = ? AND created_at >= ?) < 3
+      RETURNING id
+    `).get(revealId, listingId, buyer.id, now.toISOString(), buyer.id, monthStart);
+    if (!inserted) throw new AppError('Your 3 free monthly contact reveals are used. Subscription checkout is not available yet.', 402, 'CONTACT_REVEAL_LIMIT');
+
+    const leadId = `lead-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    db.prepare(`
+      INSERT INTO leads (id, listing_id, listing_title, buyer_id, buyer_name, buyer_phone, buyer_email, message, channel, status, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'CALL_INTENT', 'NEW', ?)
+    `).run(leadId, listingId, listing.title, buyer.id, buyer.name, buyer.phone, buyer.email, 'Requested verified seller contact details.', now.toISOString());
+    db.prepare('UPDATE listings SET leads_count = leads_count + 1 WHERE id = ?').run(listingId);
+    const remaining = db.prepare('SELECT COUNT(*) AS count FROM contact_reveals WHERE buyer_id = ? AND created_at >= ?').get(buyer.id, monthStart) as { count: number };
+    return { sellerPhone: listing.seller_phone, sellerEmail: listing.seller_email, revealsRemaining: Math.max(0, 3 - Number(remaining.count)) };
+  }
+
   public static getCitiesWithCounts(): Array<{ city: string; count: number }> {
     const db = getDatabase();
     return db.prepare(`
@@ -464,8 +491,8 @@ export class ListingService {
       attributes,
       sellerId: row.seller_id,
       sellerName: row.seller_name,
-      sellerPhone: row.seller_phone,
-      sellerEmail: row.seller_email,
+      sellerPhone: '',
+      sellerEmail: '',
       sellerType: row.seller_type,
       sellerAvatar: row.seller_avatar,
       sellerRating: row.seller_rating,

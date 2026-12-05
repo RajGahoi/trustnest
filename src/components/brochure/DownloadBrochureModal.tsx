@@ -145,7 +145,7 @@ export const DownloadBrochureModal: React.FC<DownloadBrochureModalProps> = ({
             <div>
               <p style="font-size: 10px; font-weight: 700; color: #C2410C; text-transform: uppercase;">Direct Contact Contact Person</p>
               <p style="font-size: 14px; font-weight: 800; color: #7C2D12;">${listing.sellerName} (${listing.sellerType})</p>
-              <p style="font-size: 12px; font-weight: 700; color: #9A3412;">Phone: ${listing.sellerPhone} | Email: ${listing.sellerEmail}</p>
+              <p style="font-size: 12px; font-weight: 700; color: #9A3412;">Contact details are available after an authorized request.</p>
             </div>
             <div style="text-align: right;">
               <p style="font-size: 11px; font-weight: 700; color: #C2410C;">Zero Brokerage Certified</p>
@@ -214,8 +214,7 @@ ${listing.description}
 OWNER / SELLER CONTACT DETAILS:
 Seller Name: ${listing.sellerName}
 Type: ${listing.sellerType}
-Phone: ${listing.sellerPhone}
-Email: ${listing.sellerEmail}
+Contact details are available after an authorized request.
 Verified Rating: ${listing.sellerRating} / 5.0
 
 HOME LOAN & BANK OFFERS:

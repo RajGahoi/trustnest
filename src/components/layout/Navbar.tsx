@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ShieldCheck, Search, Heart, PlusCircle, UserCheck, Menu, X, MessageSquare, Briefcase, Settings, CheckCircle2, UserPlus, KeyRound, Scale, HelpCircle, Globe, MapPin } from 'lucide-react';
+import { ShieldCheck, Search, Heart, PlusCircle, UserCheck, Menu, X, MessageSquare, Briefcase, Settings, UserPlus, KeyRound, Scale, HelpCircle, Globe, MapPin, Phone, MessageCircle } from 'lucide-react';
 import { store } from '../../mock/store';
 import { api } from '../../services/api';
 import type { UserRole, Listing } from '../../types';
@@ -25,8 +25,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [hidden, setHidden] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [roleModalOpen, setRoleModalOpen] = useState(false);
-  const [authTab, setAuthTab] = useState<'personas' | 'login' | 'register'>('personas');
-  const [currentRole, setCurrentRole] = useState<UserRole>(store.getCurrentRole());
+  const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
   const [authUser, setAuthUser] = useState(api.getCurrentUser());
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -71,41 +70,14 @@ export const Navbar: React.FC<NavbarProps> = ({
     if (api.getToken()) {
       api.getMe().then(user => {
         setAuthUser(user);
-        setCurrentRole(user.role as UserRole);
         store.setRole(user.role as UserRole);
       }).catch(() => {
-        // Fallback gracefully
+        api.setSession(null, null);
+        setAuthUser(null);
+        store.setRole('USER');
       });
     }
   }, []);
-
-  const handleRoleChange = async (newRole: UserRole) => {
-    setAuthLoading(true);
-    setAuthError('');
-    try {
-      const roleEmailMap: Record<string, string> = {
-        ADMIN: 'admin@trustnest.in',
-        MODERATOR: 'moderator@trustnest.in',
-        SELLER: 'seller@trustnest.in',
-        VENDOR_ADMIN: 'vendor@trustnest.in',
-        USER: 'buyer@trustnest.in'
-      };
-
-      const targetEmail = roleEmailMap[newRole] || 'buyer@trustnest.in';
-      const result = await api.login(targetEmail, 'TrustNest@2026');
-      setAuthUser(result.user);
-      store.setRole(newRole);
-      setCurrentRole(newRole);
-      setRoleModalOpen(false);
-    } catch (err: any) {
-      // If server unreachable, fallback to local store change
-      store.setRole(newRole);
-      setCurrentRole(newRole);
-      setRoleModalOpen(false);
-    } finally {
-      setAuthLoading(false);
-    }
-  };
 
   const handleManualLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,32 +87,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     try {
       const result = await api.login(loginEmail, loginPassword);
       setAuthUser(result.user);
-      setCurrentRole(result.user.role as UserRole);
       store.setRole(result.user.role as UserRole);
       setRoleModalOpen(false);
     } catch (err: any) {
-      // Fallback for custom or real emails in demo/offline mode
-      const roleMap: Record<string, UserRole> = {
-        'admin@trustnest.in': 'ADMIN',
-        'moderator@trustnest.in': 'MODERATOR',
-        'seller@trustnest.in': 'SELLER',
-        'vendor@trustnest.in': 'VENDOR_ADMIN',
-        'buyer@trustnest.in': 'USER'
-      };
-      const assignedRole = roleMap[loginEmail.toLowerCase()] || currentRole || 'USER';
-      const customUser = {
-        id: `usr-${Date.now()}`,
-        name: loginEmail.split('@')[0].replace(/[._]/g, ' '),
-        email: loginEmail,
-        phone: '+91 98765 43210',
-        role: assignedRole,
-        verified_status: 'VERIFIED'
-      };
-      api.setSession(`demo_jwt_${Date.now()}`, customUser);
-      setAuthUser(customUser);
-      setCurrentRole(assignedRole);
-      store.setRole(assignedRole);
-      setRoleModalOpen(false);
+      setAuthError(err instanceof Error ? err.message : 'Sign in failed. Please try again.');
     } finally {
       setAuthLoading(false);
     }
@@ -155,29 +105,15 @@ export const Navbar: React.FC<NavbarProps> = ({
       const result = await api.register({
         name: registerName || registerEmail.split('@')[0],
         email: registerEmail,
-        phone: registerPhone || '+91 98765 43210',
+        phone: registerPhone,
         password: registerPassword,
         role: registerRole
       });
       setAuthUser(result.user);
-      setCurrentRole(result.user.role as UserRole);
       store.setRole(result.user.role as UserRole);
       setRoleModalOpen(false);
     } catch (err: any) {
-      // Offline / demo fallback for registering real email
-      const customUser = {
-        id: `usr-${Date.now()}`,
-        name: registerName || registerEmail.split('@')[0],
-        email: registerEmail,
-        phone: registerPhone || '+91 98765 43210',
-        role: registerRole,
-        verified_status: 'VERIFIED'
-      };
-      api.setSession(`demo_jwt_${Date.now()}`, customUser);
-      setAuthUser(customUser);
-      setCurrentRole(registerRole);
-      store.setRole(registerRole);
-      setRoleModalOpen(false);
+      setAuthError(err instanceof Error ? err.message : 'Account creation failed. Please try again.');
     } finally {
       setAuthLoading(false);
     }
@@ -187,7 +123,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     api.logout();
     setAuthUser(null);
     store.setRole('USER');
-    setCurrentRole('USER');
     setRoleModalOpen(false);
   };
 
@@ -222,6 +157,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
+      <div className="fixed bottom-4 right-4 z-40 flex flex-col gap-2 sm:bottom-6 sm:right-6" aria-label="Contact TrustNest">
+        <button type="button" onClick={() => { setAuthTab('login'); setRoleModalOpen(true); }} className="flex items-center gap-2 rounded-full bg-navy-900 px-4 py-3 text-xs font-bold text-white shadow-lg" aria-label="Request a call from TrustNest">
+          <Phone className="h-4 w-4" /> Request call
+        </button>
+        <button type="button" onClick={() => { setAuthTab('login'); setRoleModalOpen(true); }} className="flex items-center gap-2 rounded-full bg-trust-green px-4 py-3 text-xs font-bold text-white shadow-lg" aria-label="Start a TrustNest WhatsApp enquiry">
+          <MessageCircle className="h-4 w-4" /> WhatsApp enquiry
+        </button>
+      </div>
       <header
         style={{ transform: hidden ? 'translateY(-110%)' : 'translateY(0)', transition: 'transform 0.5s cubic-bezier(0.16,1,0.3,1), padding 0.3s, background 0.3s' }}
         className={`fixed top-0 left-0 right-0 z-40 ${
@@ -411,15 +354,15 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </a>
 
-            {/* Role Switcher Pills */}
+            {/* Sign-in entry point */}
             <button
               type="button"
-              onClick={() => setRoleModalOpen(true)}
+              onClick={() => { setAuthTab('login'); setAuthError(''); setRoleModalOpen(true); }}
               className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-cream-200 text-navy-900 border border-navy-900/15 rounded-full text-xs font-bold hover:bg-cream-300 transition-colors cursor-pointer"
-              title="Switch demo authorization role"
+              aria-label={authUser ? 'Account settings' : 'Sign in'}
             >
               <UserCheck className="w-3.5 h-3.5 text-orange-500" />
-              <span className="capitalize">{currentRole.toLowerCase().replace(/_/g, ' ')}</span>
+              <span>{authUser ? authUser.name : 'Sign in'}</span>
             </button>
 
             {/* Post Listing CTA (99acres FREE badge style) */}
@@ -468,6 +411,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <Search className="w-4 h-4 text-orange-500" />
               <span>Search listings, categories, locations...</span>
+            </button>
+
+            <button type="button" onClick={() => { setAuthTab('login'); setAuthError(''); setRoleModalOpen(true); setMobileMenuOpen(false); }} className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-navy-900 text-white rounded-2xl text-sm font-bold">
+              <UserCheck className="w-4 h-4 text-orange-400" /> {authUser ? 'My account' : 'Sign in / Register'}
             </button>
 
             {/* Category Nav Links for Mobile Drawer */}
@@ -534,7 +481,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         )}
       </header>
 
-      {/* Authentication & Role Switcher Modal */}
+      {/* Account access modal */}
       {roleModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-md">
           <div className="bg-cream-50 w-full max-w-lg rounded-3xl p-6 border border-navy-900/10 shadow-trust relative max-h-[90vh] overflow-y-auto">
@@ -553,7 +500,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             <h3 className="text-xl font-extrabold text-navy-900 mb-2">
-              Account & Role Session
+              Sign in or create an account
             </h3>
 
             {authUser ? (
@@ -573,24 +520,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             ) : (
               <div className="mb-6 p-3 bg-amber-soft/30 rounded-2xl border border-orange-500/20 text-xs text-navy-800">
-                You are currently browsing as a guest session. Sign in below or switch to an authenticated test persona.
+                You are browsing as a guest. Sign in to access your account.
               </div>
             )}
 
             {/* Tab Selection */}
             <div className="flex items-center gap-1.5 p-1 bg-cream-200 rounded-2xl mb-5">
-              <button
-                type="button"
-                onClick={() => { setAuthTab('personas'); setAuthError(''); }}
-                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                  authTab === 'personas'
-                    ? 'bg-navy-900 text-white shadow'
-                    : 'text-navy-700 hover:text-navy-900'
-                }`}
-              >
-                <UserCheck className="w-3.5 h-3.5" />
-                <span>Demo Personas</span>
-              </button>
               <button
                 type="button"
                 onClick={() => { setAuthTab('login'); setAuthError(''); }}
@@ -623,47 +558,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             )}
 
-            {/* Tab 1: 1-Click Personas */}
-            {authTab === 'personas' && (
-              <div className="space-y-4">
-                <div className="text-xs font-bold uppercase tracking-wider text-navy-900">
-                  Select a Pre-Seeded Authenticated Role:
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {[
-                    { role: 'USER', label: 'Verified Buyer', email: 'buyer@trustnest.in', desc: 'Browse, save, contact sellers & chat' },
-                    { role: 'SELLER', label: 'Individual Seller', email: 'seller@trustnest.in', desc: 'Post listings & manage enquiries' },
-                    { role: 'VENDOR_ADMIN', label: 'Vendor Admin', email: 'vendor@trustnest.in', desc: 'Manage team, subscriptions & leads' },
-                    { role: 'MODERATOR', label: 'Trust Moderator', email: 'moderator@trustnest.in', desc: 'Approve listings & inspect fraud signals' },
-                    { role: 'ADMIN', label: 'Platform Admin', email: 'admin@trustnest.in', desc: 'System health, schema & audit logs' },
-                  ].map(item => (
-                    <button
-                      key={item.role}
-                      type="button"
-                      disabled={authLoading}
-                      onClick={() => handleRoleChange(item.role as UserRole)}
-                      className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
-                        currentRole === item.role
-                          ? 'bg-navy-900 text-cream-50 border-orange-500 shadow-md ring-2 ring-orange-500/30'
-                          : 'bg-white border-navy-900/10 hover:border-navy-900/30 text-navy-900'
-                      }`}
-                    >
-                      <div className="font-bold text-sm flex items-center justify-between">
-                        <span>{item.label}</span>
-                        {currentRole === item.role && <CheckCircle2 className="w-4 h-4 text-orange-500" />}
-                      </div>
-                      <div className="text-[11px] font-mono text-gray-400 mt-0.5">{item.email}</div>
-                      <div className={`text-xs mt-1 ${currentRole === item.role ? 'text-gray-300' : 'text-navy-700'}`}>
-                        {item.desc}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Tab 2: Sign In (Any Email) */}
             {authTab === 'login' && (
               <div className="space-y-4">
                 <div className="text-xs font-bold uppercase tracking-wider text-navy-900">
@@ -676,7 +570,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <input
                       type="email"
                       required
-                      placeholder="e.g. yourname@gmail.com or admin@trustnest.in"
+                      placeholder="you@example.com"
                       value={loginEmail}
                       onChange={e => setLoginEmail(e.target.value)}
                       className="w-full px-3.5 py-2.5 bg-white border border-navy-900/15 rounded-xl text-xs font-medium text-navy-900 focus:outline-none focus:ring-2 focus:ring-orange-500"

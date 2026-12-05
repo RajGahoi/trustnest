@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Heart, CheckCircle, ArrowUpRight, Share2, Layers, Check, Phone, Eye, Video } from 'lucide-react';
 import type { Listing } from '../../types';
 import { TrustBadge } from '../trust/TrustBadge';
 import { store } from '../../mock/store';
+import { api } from '../../services/api';
 import { useLanguage } from '../../domain/i18n/LanguageContext';
 import { LivePropertyDemoModal } from './LivePropertyDemoModal';
 
@@ -31,17 +32,11 @@ export const ListingCard: React.FC<ListingCardProps> = ({
   const [isFav, setIsFav] = useState(store.isFavorite(listing.id));
   const [shareToast, setShareToast] = useState(false);
   const [phoneRevealed, setPhoneRevealed] = useState(false);
-  const [revealsRemaining, setRevealsRemaining] = useState(store.getContactRevealsRemaining());
+  const [revealedPhone, setRevealedPhone] = useState('');
+  const [contactError, setContactError] = useState('');
   const [liveDemoOpen, setLiveDemoOpen] = useState(false);
   const [currentImageIdx, setCurrentImageIdx] = useState(0);
 
-  useEffect(() => {
-    const handleStorage = () => {
-      setRevealsRemaining(store.getContactRevealsRemaining());
-    };
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, []);
 
   const handleFav = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -79,21 +74,22 @@ export const ListingCard: React.FC<ListingCardProps> = ({
     }
   };
 
-  const handleRevealPhone = (e: React.MouseEvent) => {
+  const handleRevealPhone = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const left = store.getContactRevealsRemaining();
-    if (left <= 0) {
-      if (onOpenSubscriptionModal) {
-        onOpenSubscriptionModal();
-      }
+    setContactError('');
+    if (!api.getToken()) {
+      setContactError('Sign in to request seller contact details.');
       return;
     }
-    const ok = store.decrementContactReveal();
-    if (ok) {
+    try {
+      const result = await api.revealListingContact(listing.id);
+      setRevealedPhone(result.sellerPhone);
       setPhoneRevealed(true);
-      setRevealsRemaining(store.getContactRevealsRemaining());
-      window.dispatchEvent(new Event('storage'));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Contact details could not be loaded.';
+      setContactError(message);
+      if (message.includes('3 free monthly contact reveals')) onOpenSubscriptionModal?.();
     }
   };
 
@@ -110,7 +106,9 @@ export const ListingCard: React.FC<ListingCardProps> = ({
     return pills.slice(0, 3);
   };
 
-  const isRera = Boolean(listing.propertyDetails?.reraId || listing.propertyDetails?.reraApproved);
+  const isRera = Boolean(listing.verificationChecks?.reraVerified && listing.propertyDetails?.reraId && listing.propertyDetails.reraApproved);
+  const ownerVerified = Boolean(listing.sellerVerified && listing.verificationChecks?.identityChecked && listing.verificationChecks?.phoneVerified);
+  const zeroBrokerage = listing.attributes?.zeroBrokerage === true && listing.attributes?.brokerageVerified === true;
   const roadWidth = listing.attributes.roadWidth || listing.propertyDetails?.roadWidth;
 
   // ========================================================
@@ -162,7 +160,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
 
           {/* Posted Ago */}
           <div className="absolute bottom-2 left-2.5 text-[10px] text-gray-200 font-medium z-10">
-            Posted: {listing.attributes?.postedAgo || '4 hours ago'}
+            {listing.attributes?.postedAgo ? `Posted: ${listing.attributes.postedAgo}` : ''}
           </div>
 
           {/* Live Demo Trigger */}
@@ -176,7 +174,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
             className="absolute bottom-2 right-2.5 z-10 text-[10px] bg-red-600 hover:bg-red-700 text-white font-extrabold px-2 py-0.5 rounded flex items-center gap-1 shadow cursor-pointer"
           >
             <Video className="w-3 h-3" />
-            <span>360° Live</span>
+            <span>3D preview</span>
           </button>
         </div>
 
@@ -207,7 +205,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
                   {listing.formattedPrice}
                 </p>
                 <p className="text-[11px] font-bold text-gray-500 mt-0.5">
-                  {listing.attributes?.pricePerSqft || `₹ ${Math.round(listing.price / (Number(listing.attributes?.area) || 1200))} per sqft`}
+                  {listing.attributes?.pricePerSqft || (listing.propertyDetails?.areaSqFt ? `₹ ${Math.round(listing.price / listing.propertyDetails.areaSqFt)} per sqft` : '')}
                 </p>
               </div>
 
@@ -242,31 +240,31 @@ export const ListingCard: React.FC<ListingCardProps> = ({
               <div>
                 <p className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">SUPER AREA</p>
                 <p className="text-xs font-extrabold text-gray-900 mt-0.5">
-                  {listing.attributes?.area || 2300} {listing.attributes?.areaUnit || 'sqft'}
+                  {listing.attributes?.area || '—'} {listing.attributes?.area ? (listing.attributes?.areaUnit || 'sqft') : ''}
                 </p>
               </div>
               <div>
                 <p className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">STATUS</p>
                 <p className="text-xs font-extrabold text-gray-900 mt-0.5">
-                  {listing.attributes?.status || 'Ready to Move'}
+                  {listing.attributes?.availability || listing.attributes?.status || '—'}
                 </p>
               </div>
               <div>
                 <p className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">FLOOR</p>
                 <p className="text-xs font-extrabold text-gray-900 mt-0.5">
-                  {listing.attributes?.floor || '2 out of 3'}
+                  {listing.attributes?.floor || '—'}
                 </p>
               </div>
               <div>
                 <p className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">TRANSACTION</p>
                 <p className="text-xs font-extrabold text-gray-900 mt-0.5">
-                  {listing.attributes?.transaction || 'Resale'}
+                  {listing.attributes?.transaction || '—'}
                 </p>
               </div>
               <div>
                 <p className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">FURNISHING</p>
                 <p className="text-xs font-extrabold text-gray-900 mt-0.5">
-                  {listing.attributes?.furnishing || 'Semi-Furnished'}
+                  {listing.attributes?.furnishing || '—'}
                 </p>
               </div>
               <div>
@@ -297,11 +295,13 @@ export const ListingCard: React.FC<ListingCardProps> = ({
                 className="px-4 py-2 rounded-xl border-2 border-[#D92228] text-[#D92228] hover:bg-red-50 text-xs font-bold transition-colors cursor-pointer"
               >
                 {phoneRevealed ? (
-                  <span className="font-mono">{listing.sellerPhone}</span>
+                  <span className="font-mono">{revealedPhone}</span>
                 ) : (
                   <span>Get Phone No.</span>
                 )}
               </button>
+
+              {contactError && <p role="status" className="text-xs text-red-700">{contactError}</p>}
 
               {/* Red solid button: Contact Owner */}
               <button
@@ -429,9 +429,13 @@ export const ListingCard: React.FC<ListingCardProps> = ({
             onClick={onOpenTrustModal ? () => onOpenTrustModal(listing) : undefined}
           />
           {isRera && (
-            <span className="text-[10px] font-extrabold text-white bg-trust-green px-2 py-0.5 rounded-md shadow">
-              RERA
-            </span>
+            <span className="text-[10px] font-extrabold text-white bg-trust-green px-2 py-0.5 rounded-md shadow">RERA verified</span>
+          )}
+          {ownerVerified && (
+            <span className="text-[10px] font-extrabold text-white bg-navy-900 px-2 py-0.5 rounded-md shadow">Owner verified</span>
+          )}
+          {zeroBrokerage && (
+            <span className="text-[10px] font-extrabold text-navy-950 bg-amber-soft px-2 py-0.5 rounded-md shadow">Zero brokerage</span>
           )}
         </div>
 
@@ -484,8 +488,25 @@ export const ListingCard: React.FC<ListingCardProps> = ({
           </div>
         </div>
 
+        <div className="flex flex-wrap gap-1.5 mb-3">
+          {[
+            listing.propertyDetails?.bhk || listing.attributes?.bhk,
+            listing.attributes?.bedrooms ? `${listing.attributes.bedrooms} bedrooms` : undefined,
+            listing.attributes?.bathrooms ? `${listing.attributes.bathrooms} baths` : undefined,
+            listing.attributes?.balconies ? `${listing.attributes.balconies} balconies` : undefined,
+            listing.attributes?.carpetArea ? `Carpet ${listing.attributes.carpetArea} ${listing.attributes.areaUnit || 'sqft'}` : undefined,
+            listing.attributes?.availability || listing.propertyDetails?.possessionStatus?.replaceAll('_', ' ').toLowerCase(),
+            listing.propertyDetails?.facing || listing.attributes?.facing,
+            listing.attributes?.roadFacing ? 'Road facing' : undefined,
+            ...(Array.isArray(listing.attributes?.amenities) ? listing.attributes.amenities.slice(0, 3) : [])
+          ].filter(Boolean).map((fact, index) => (
+            <span key={`${fact}-${index}`} className="text-[10px] font-semibold bg-white text-navy-800 px-2 py-1 rounded-md border border-navy-900/10">{fact}</span>
+          ))}
+        </div>
+
         {/* Interactive Actions & Seller Row */}
         <div className="pt-3 border-t border-navy-900/10 space-y-2.5 relative z-10">
+          {contactError && <p role="status" className="text-xs text-red-700">{contactError}</p>}
           {/* Protected Seller Phone Reveal Button */}
           <div>
             {phoneRevealed ? (
@@ -493,7 +514,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
                 <div className="flex items-center gap-2">
                   <Phone className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
                   <span className="font-mono font-bold text-navy-950 text-xs tracking-wider">
-                    {listing.sellerPhone}
+                    {revealedPhone}
                   </span>
                 </div>
                 <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">
@@ -504,22 +525,15 @@ export const ListingCard: React.FC<ListingCardProps> = ({
               <button
                 type="button"
                 onClick={handleRevealPhone}
-                className={`w-full py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-between transition-all cursor-pointer shadow-xs ${revealsRemaining <= 0
-                    ? 'bg-amber-500 hover:bg-amber-600 text-white'
-                    : 'bg-[#D92228] hover:bg-[#BF1E23] text-white shadow-red-600/20'
-                  }`}
+                className="w-full py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-between transition-all cursor-pointer shadow-xs bg-[#D92228] hover:bg-[#BF1E23] text-white shadow-red-600/20"
               >
                 <div className="flex items-center gap-1.5">
                   <Phone className="w-3.5 h-3.5 text-orange-400" />
                   <span>
-                    {revealsRemaining <= 0
-                      ? t('subscribeToViewPhone')
-                      : `+91 ${listing.sellerPhone.slice(4, 7)} •••••• [${t('viewPhoneBtn')}]`}
+                    {t('viewPhoneBtn')}
                   </span>
                 </div>
-                <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-sans">
-                  {revealsRemaining > 0 ? `${revealsRemaining} ${t('revealsLeft')}` : t('paywall')}
-                </span>
+
               </button>
             )}
           </div>
@@ -533,7 +547,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
                 className="w-5 h-5 rounded-full object-cover border border-navy-900/10"
               />
               <span className="truncate font-medium">{listing.sellerName}</span>
-              {listing.sellerVerified && (
+              {listing.sellerVerified && listing.verificationChecks?.identityChecked && listing.verificationChecks?.phoneVerified && (
                 <CheckCircle className="w-3.5 h-3.5 text-trust-green shrink-0" />
               )}
             </div>

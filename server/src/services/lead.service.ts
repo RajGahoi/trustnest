@@ -22,10 +22,13 @@ export class LeadService {
 
     const id = `lead-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     const now = new Date().toISOString();
-    const cleanName = (data.buyerName || 'Verified Buyer').trim().slice(0, 60);
-    const cleanPhone = (data.buyerPhone || '+91 99999 88888').trim().slice(0, 20);
-    const cleanEmail = (data.buyerEmail || 'buyer@trustnest.in').trim().slice(0, 80);
-    const cleanMsg = (data.message || 'Expressed contact intent for verified listing').trim().slice(0, 500);
+    const cleanName = (data.buyerName || '').trim().slice(0, 60);
+    const cleanPhone = (data.buyerPhone || '').trim().slice(0, 20);
+    const cleanEmail = (data.buyerEmail || '').trim().slice(0, 80);
+    const cleanMsg = (data.message || '').trim().slice(0, 500);
+    if (!cleanName || !cleanPhone) {
+      throw new AppError('Your name and phone number are required to send an enquiry.', 400, 'LEAD_CONTACT_REQUIRED');
+    }
     const channel = data.channel || 'CHAT';
 
     db.prepare(`

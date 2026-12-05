@@ -26,11 +26,6 @@ export const TRANSLATIONS = {
     allIndia: 'All India',
     badgeFree: 'FREE',
 
-    // Demo Roles Banner
-    demoRolesTitle: 'Pre-Seeded Roles (Password: TrustNest@2026)',
-    roleAdmin: 'Admin (admin@trustnest.in)',
-    roleBuyer: 'Buyer (buyer@trustnest.in)',
-    roleSeller: 'Seller (seller@trustnest.in)',
     revealsLeftText: 'Free Phone Reveals Left',
     revealsExhaustedText: 'Free Phone Quota Exhausted (Subscribe)',
     plansBadge: 'Plans',
@@ -213,10 +208,6 @@ export const TRANSLATIONS = {
     badgeFree: 'मुफ्त',
 
     // Demo Roles Banner
-    demoRolesTitle: 'परीक्षण खाते (पासवर्ड: TrustNest@2026)',
-    roleAdmin: 'एडमिन (admin@trustnest.in)',
-    roleBuyer: 'खरीदार (buyer@trustnest.in)',
-    roleSeller: 'विक्रेता (seller@trustnest.in)',
     revealsLeftText: 'मुफ्त फोन नंबर दर्शन शेष',
     revealsExhaustedText: 'मुफ्त फोन कोटा समाप्त (प्लान लें)',
     plansBadge: 'प्लान्स',

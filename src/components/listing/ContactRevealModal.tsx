@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Phone, Unlock, ShieldCheck, Sparkles, AlertCircle } from 'lucide-react';
 import type { Listing } from '../../types';
-import { store } from '../../mock/store';
 import { api } from '../../services/api';
 
 interface ContactRevealModalProps {
@@ -18,37 +17,27 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
   onOpenSubscriptionModal
 }) => {
   const [revealed, setRevealed] = useState(false);
-  const revealsLeft = store.getContactRevealsRemaining();
+  const [revealedPhone, setRevealedPhone] = useState('');
+  const [contactError, setContactError] = useState('');
+  const [revealsLeft, setRevealsLeft] = useState(3);
 
   if (!isOpen) return null;
 
-  const handleReveal = () => {
-    if (revealsLeft <= 0) {
-      onOpenSubscriptionModal();
+  const handleReveal = async () => {
+    setContactError('');
+    if (!api.getToken()) {
+      setContactError('Sign in to request seller contact details.');
       return;
     }
-
-    const success = store.decrementContactReveal();
-    if (success) {
+    try {
+      const result = await api.revealListingContact(listing.id);
+      setRevealedPhone(result.sellerPhone);
+      setRevealsLeft(result.revealsRemaining);
       setRevealed(true);
-      // Capture lead intent
-      api.createLead({
-        listingId: listing.id,
-        buyerName: 'Verified Member',
-        buyerPhone: '+91 98765 43210',
-        buyerEmail: 'member@trustnest.in',
-        message: 'Direct Seller Contact Number Revealed',
-        channel: 'CALL_INTENT'
-      }).catch(() => {
-        store.createLead(
-          listing.id,
-          'Verified Member',
-          '+91 98765 43210',
-          'member@trustnest.in',
-          'Direct Seller Contact Number Revealed',
-          'CALL_INTENT'
-        );
-      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Contact details could not be loaded.';
+      setContactError(message);
+      if (message.includes('3 free monthly contact reveals')) onOpenSubscriptionModal();
     }
   };
 
@@ -79,19 +68,19 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
         {revealed ? (
           <div className="space-y-4 text-center py-2 animate-in fade-in duration-200">
             <div className="p-4 bg-trust-green/10 border border-trust-green/30 rounded-2xl">
-              <span className="text-xs text-navy-700 font-semibold block mb-1">Verified Direct Phone:</span>
+              <span className="text-xs text-navy-700 font-semibold block mb-1">Seller phone:</span>
               <a
-                href={`tel:${listing.sellerPhone}`}
+                href={`tel:${revealedPhone}`}
                 className="text-xl font-extrabold text-navy-900 hover:text-orange-500 transition-colors flex items-center justify-center gap-2"
               >
                 <Phone className="w-5 h-5 text-trust-green" />
-                <span>{listing.sellerPhone}</span>
+                <span>{revealedPhone}</span>
               </a>
               <span className="text-[10px] text-gray-500 mt-1 block">Click number to initiate phone call</span>
             </div>
 
             <div className="text-xs text-navy-700">
-              Free reveals remaining this month: <span className="font-bold text-orange-600">{revealsLeft}</span>
+              Your request has been recorded.
             </div>
 
             <button
@@ -108,7 +97,7 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
               <div className="flex items-center justify-between font-bold mb-1">
                 <span>Account Reveal Allowance:</span>
                 <span className="px-2 py-0.5 bg-orange-500 text-white rounded-full text-[10px]">
-                  {revealsLeft} remaining
+                  3 free reveals per month
                 </span>
               </div>
               <p className="text-[11px] text-navy-700">
@@ -116,6 +105,7 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
               </p>
             </div>
 
+            {contactError && <p role="status" className="text-xs text-red-700">{contactError}</p>}
             {revealsLeft > 0 ? (
               <button
                 type="button"

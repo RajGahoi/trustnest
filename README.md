@@ -23,7 +23,7 @@ TrustNest is an evidence-backed, high-integrity marketplace application. Unlike 
 npm install
 
 # 2. Seed database (creates relational tables and imports 140+ verified listings & test users)
-npm run server:seed
+npm run server:seed (local development only; disabled when NODE_ENV=production)
 
 # 3. Start full-stack environment (Express API on port 4000 + Vite Frontend on port 5173)
 npm run dev
@@ -34,23 +34,13 @@ Visit the application in your browser at:
 - **Backend API:** `http://localhost:4000`
 - **API Health Check:** `http://localhost:4000/api/v1/health`
 
----
-
-## 2. Default Test Accounts
-
-All pre-seeded test accounts use the password: `TrustNest@2026`
-
-| Persona / Role | Email | Password | Primary Capabilities |
-|---|---|---|---|
-| **Platform Administrator** | `admin@trustnest.in` | `TrustNest@2026` | Full platform control, audit logs, system telemetry, schemas |
-| **Trust Moderator** | `moderator@trustnest.in` | `TrustNest@2026` | Moderation queue, approve/reject listings, verify documents |
-| **Verified Seller** | `seller@trustnest.in` | `TrustNest@2026` | Post verified listings, review enquiries, manage inventory |
-| **Vendor Organization Admin** | `vendor@trustnest.in` | `TrustNest@2026` | Manage team members, lead pipeline, enterprise subscriptions |
-| **Verified Buyer** | `buyer@trustnest.in` | `TrustNest@2026` | Save favorites, contact sellers, initiate persistent chat |
-
-*Note: You can also use the 1-Click Authenticated Persona Switcher in the top-right corner of the application to switch roles instantly with genuine signed JWT sessions.*
+For a separately hosted API, set `VITE_API_BASE_URL` to its origin (without a trailing slash) at build time and configure `CORS_ORIGIN` and a unique 32+ character `JWT_SECRET` on the API host.
 
 ---
+
+## 2. Local Development Accounts
+
+The optional seed command creates development-only sample accounts. **Never run the seed command against production.** Do not reuse sample credentials or expose seeded accounts on a public deployment. Production accounts must be created through the application registration flow and protected with unique credentials.
 
 ## 3. Architecture & Tech Stack
 

@@ -56,7 +56,7 @@ export class AuthService {
       data.phone.trim(),
       role,
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
-      'VERIFIED_PHONE',
+      'UNVERIFIED',
       now,
       now
     );
@@ -68,7 +68,7 @@ export class AuthService {
       phone: data.phone.trim(),
       role,
       avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
-      verified_status: 'VERIFIED_PHONE',
+      verified_status: 'UNVERIFIED',
       created_at: now
     };
 

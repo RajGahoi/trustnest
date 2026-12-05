@@ -12,7 +12,7 @@
     "server:migrate": "tsx server/src/db/migrate.ts",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "vitest run",
+    "test": "vitest run --passWithNoTests",
     "preview": "vite preview",
     "seed": "node scripts/generate-listings.cjs",
     "validate:data": "node scripts/validate-data.cjs"

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { ShieldCheck, Phone, MessageSquare, Star, CheckCircle, Lock } from 'lucide-react';
 import type { Listing } from '../../types';
-import { store } from '../../mock/store';
 import { api } from '../../services/api';
 
 interface SellerCardProps {
@@ -12,66 +11,52 @@ interface SellerCardProps {
 
 export const SellerCard: React.FC<SellerCardProps> = ({ listing, onOpenChat, onOpenSubscriptionModal }) => {
   const [phoneRevealed, setPhoneRevealed] = useState(false);
+  const [revealedPhone, setRevealedPhone] = useState('');
+  const [revealsLeft, setRevealsLeft] = useState(3);
+  const [contactError, setContactError] = useState('');
   const [showLeadModal, setShowLeadModal] = useState(false);
-  const revealsLeft = store.getContactRevealsRemaining();
+
 
   // Form states
   const [buyerName, setBuyerName] = useState('');
   const [buyerPhone, setBuyerPhone] = useState('');
   const [leadSuccess, setLeadSuccess] = useState(false);
 
-  const handleRevealPhone = () => {
-    if (revealsLeft <= 0) {
-      if (onOpenSubscriptionModal) {
-        onOpenSubscriptionModal();
-      } else {
-        alert('You have used your free contact reveals quota. Please subscribe to view unlimited seller phone numbers.');
-      }
+  const handleRevealPhone = async () => {
+    setContactError('');
+    if (!api.getToken()) {
+      setContactError('Sign in to request seller contact details.');
       return;
     }
-
-    store.decrementContactReveal();
-    setPhoneRevealed(true);
-    api.createLead({
-      listingId: listing.id,
-      buyerName: 'Verified Buyer',
-      buyerPhone: '+91 98765 43210',
-      buyerEmail: 'buyer@trustnest.in',
-      message: 'Revealed seller contact phone',
-      channel: 'CALL_INTENT'
-    }).catch(() => {
-      store.createLead(
-        listing.id,
-        'Verified Buyer',
-        '+91 98765 43210',
-        'buyer@trustnest.in',
-        'Revealed seller contact phone',
-        'CALL_INTENT'
-      );
-    });
+    try {
+      const result = await api.revealListingContact(listing.id);
+      setRevealedPhone(result.sellerPhone);
+      setRevealsLeft(result.revealsRemaining);
+      setPhoneRevealed(true);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Contact details could not be loaded.';
+      setContactError(message);
+      if (message.includes('3 free monthly contact reveals')) onOpenSubscriptionModal?.();
+    }
   };
 
-  const handleLeadSubmit = (e: React.FormEvent) => {
+  const handleLeadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!buyerName || !buyerPhone) return;
 
-    api.createLead({
-      listingId: listing.id,
-      buyerName,
-      buyerPhone,
-      buyerEmail: 'buyer@trustnest.in',
-      message: 'Enquired via Seller Card form',
-      channel: 'CHAT'
-    }).catch(() => {
-      store.createLead(
-        listing.id,
+    try {
+      await api.createLead({
+        listingId: listing.id,
         buyerName,
         buyerPhone,
-        'buyer@trustnest.in',
-        'Enquired via Seller Card form',
-        'CHAT'
-      );
-    });
+        buyerEmail: api.getCurrentUser()?.email || '',
+        message: 'Enquired via Seller Card form',
+        channel: 'CHAT'
+      });
+    } catch {
+      setContactError('Enquiry could not be sent. Please try again.');
+      return;
+    }
 
     setLeadSuccess(true);
     setTimeout(() => {
@@ -116,18 +101,19 @@ export const SellerCard: React.FC<SellerCardProps> = ({ listing, onOpenChat, onO
             <ShieldCheck className="w-4 h-4 text-trust-green" />
             Identity & Documents
           </span>
-          <span className="text-trust-green font-bold uppercase tracking-wider">Aadhaar/PAN Verified</span>
+          <span className="text-navy-600 font-bold uppercase tracking-wider">Verification status not provided</span>
         </div>
 
         {/* Contact buttons */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+          {contactError && <p role="status" className="col-span-full text-xs text-red-700">{contactError}</p>}
           {phoneRevealed ? (
             <a
-              href={`tel:${listing.sellerPhone}`}
+              href={`tel:${revealedPhone}`}
               className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-trust-green text-white font-bold rounded-2xl text-xs sm:text-sm shadow-md hover:bg-emerald-600 transition-colors"
             >
               <Phone className="w-4 h-4" />
-              <span>{listing.sellerPhone}</span>
+              <span>{revealedPhone}</span>
             </a>
           ) : revealsLeft > 0 ? (
             <button

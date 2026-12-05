@@ -19,7 +19,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <div>
               <h3 className="font-bold text-sm text-[#1A202C] mb-1.5">About TrustNest Marketplace</h3>
               <p className="text-xs text-gray-600 leading-relaxed">
-                TrustNest, India&apos;s leading real estate ecosystem, brings together verified buyers, individual owners, certified dealers, and legal title checks under one secure portal...{' '}
+                TrustNest helps people browse property listings, compare available details, and contact listing owners. Verification information appears only when submitted and reviewed...{' '}
                 <button
                   type="button"
                   onClick={() => onNavigate('security')}
@@ -252,7 +252,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </h2>
 
               <p className="text-cream-200 text-sm md:text-base max-w-xl leading-relaxed">
-                Every listing is verified before it goes live — ownership, documents, location, and identity. Zero fake agents, zero manipulated photos.
+                Verification details are shown on each listing when supporting records are available.
               </p>
             </div>
 
@@ -288,17 +288,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </div>
 
             <p className="text-xs text-gray-300 leading-relaxed max-w-sm">
-              The serious, production-grade classified marketplace platform built around multi-dimensional verification scores, verified owner checks, and AI fraud prevention.
+              A real estate marketplace to search, compare and enquire about property listings.
             </p>
 
             <div className="space-y-2 text-xs text-cream-200 pt-2">
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-orange-500" />
-                <span>+91-96255-53198</span>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-orange-500" />
-                <span>hello@trustnest.in</span>
               </div>
               <div className="flex items-center gap-2">
                 <Globe className="w-4 h-4 text-orange-500" />

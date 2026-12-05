@@ -1,9 +1,13 @@
 import bcrypt from 'bcryptjs';
+import crypto from 'node:crypto';
 import { getDatabase } from './connection.js';
 import { runMigrations } from './migrate.js';
 import { CATEGORIES, INITIAL_LISTINGS, VENDOR_ORGANIZATIONS, MOCK_AUDIT_LOGS, MOCK_CONVERSATIONS } from '../../../src/mock/data.js';
 
 export function seedDatabase(): void {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Database seeding is disabled in production.');
+  }
   runMigrations();
   const db = getDatabase();
 
@@ -31,7 +35,7 @@ export function seedDatabase(): void {
 
   // 2. Seed Default Accounts
   const salt = bcrypt.genSaltSync(10);
-  const defaultPasswordHash = bcrypt.hashSync('TrustNest@2026', salt);
+  const defaultPasswordHash = bcrypt.hashSync(crypto.randomBytes(32).toString('hex'), salt);
 
   const defaultUsers = [
     {
@@ -100,7 +104,7 @@ export function seedDatabase(): void {
       new Date().toISOString()
     );
   }
-  console.log(`[Seed] Seeded ${defaultUsers.length} test user accounts (Password: TrustNest@2026).`);
+  console.log(`[Seed] Seeded ${defaultUsers.length} local-only accounts with random passwords.`);
 
   // 3. Seed Vendor Organizations & Members
   const insertOrg = db.prepare(`
