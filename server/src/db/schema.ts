@@ -135,6 +135,16 @@ CREATE TABLE IF NOT EXISTS leads (
   FOREIGN KEY (listing_id) REFERENCES listings (id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS contact_reveals (
+  id TEXT PRIMARY KEY,
+  listing_id TEXT NOT NULL,
+  buyer_id TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (listing_id) REFERENCES listings (id) ON DELETE CASCADE,
+  FOREIGN KEY (buyer_id) REFERENCES users (id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_contact_reveals_buyer_date ON contact_reveals (buyer_id, created_at);
+
 CREATE TABLE IF NOT EXISTS conversations (
   id TEXT PRIMARY KEY,
   listing_id TEXT NOT NULL,

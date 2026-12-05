@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Award, Phone, Building, ArrowRight, MapPin } from 'lucide-react';
 import { useLanguage } from '../../domain/i18n/LanguageContext';
-import { store } from '../../mock/store';
 
 export interface PreferredAgent {
   id: string;
@@ -14,7 +13,6 @@ export interface PreferredAgent {
   buyersServed: number;
   propertiesForSale: number;
   propertiesForRent?: number;
-  phone: string;
   reraRegNo: string;
   rating: number;
   specialization: string;
@@ -30,7 +28,6 @@ const PREFERRED_AGENTS: PreferredAgent[] = [
     operatingSince: 2014,
     buyersServed: 500,
     propertiesForSale: 51,
-    phone: '+91 98105 11223',
     reraRegNo: 'UPRERAAGT10452',
     rating: 4.9,
     specialization: 'Residential Apartments & Freehold Kothi'
@@ -44,7 +41,6 @@ const PREFERRED_AGENTS: PreferredAgent[] = [
     operatingSince: 2019,
     buyersServed: 1000,
     propertiesForSale: 49,
-    phone: '+91 98118 33445',
     reraRegNo: 'UPRERAAGT12984',
     rating: 4.8,
     specialization: 'Builder Floors & GDA Approved Plots'
@@ -59,7 +55,6 @@ const PREFERRED_AGENTS: PreferredAgent[] = [
     buyersServed: 5500,
     propertiesForSale: 37,
     propertiesForRent: 20,
-    phone: '+91 98712 55667',
     reraRegNo: 'UPRERAAGT09411',
     rating: 4.95,
     specialization: 'Luxury High-Rise Flats & Rental Estates'
@@ -73,7 +68,6 @@ const PREFERRED_AGENTS: PreferredAgent[] = [
     operatingSince: 2011,
     buyersServed: 3000,
     propertiesForSale: 117,
-    phone: '+91 98101 77889',
     reraRegNo: 'UPRERAAGT08234',
     rating: 4.9,
     specialization: 'Commercial Showrooms & Expressway Enclaves'
@@ -88,7 +82,6 @@ const PREFERRED_AGENTS: PreferredAgent[] = [
     buyersServed: 2400,
     propertiesForSale: 68,
     propertiesForRent: 15,
-    phone: '+91 98188 99001',
     reraRegNo: 'HRERA-AGT-2018-88',
     rating: 4.85,
     specialization: 'Corporate IT Suites & CyberCity Offices'
@@ -103,7 +96,6 @@ const PREFERRED_AGENTS: PreferredAgent[] = [
     buyersServed: 1800,
     propertiesForSale: 42,
     propertiesForRent: 28,
-    phone: '+91 98305 66778',
     reraRegNo: 'WBRERA/AGT/2022/012',
     rating: 4.9,
     specialization: 'South Kolkata & Bansdroni Verified Homes'
@@ -112,18 +104,15 @@ const PREFERRED_AGENTS: PreferredAgent[] = [
 
 interface PreferredAgentsCarouselProps {
   onSelectAgent?: (agent: PreferredAgent) => void;
-  onOpenSubscriptionModal: () => void;
   onNavigate: (route: string) => void;
 }
 
 export const PreferredAgentsCarousel: React.FC<PreferredAgentsCarouselProps> = ({
   onSelectAgent,
-  onOpenSubscriptionModal,
   onNavigate
 }) => {
   const { language } = useLanguage();
   const [selectedCity, setSelectedCity] = useState('Ghaziabad');
-  const [revealedPhones, setRevealedPhones] = useState<Record<string, boolean>>({});
   const [selectedAgentForModal, setSelectedAgentForModal] = useState<PreferredAgent | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -159,19 +148,9 @@ export const PreferredAgentsCarousel: React.FC<PreferredAgentsCarouselProps> = (
     }
   };
 
-  const handleRevealPhone = (agent: PreferredAgent, e: React.MouseEvent) => {
+  const handleRevealPhone = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const left = store.getContactRevealsRemaining();
-    if (left <= 0) {
-      onOpenSubscriptionModal();
-      return;
-    }
-
-    const ok = store.decrementContactReveal();
-    if (ok) {
-      setRevealedPhones(prev => ({ ...prev, [agent.id]: true }));
-      window.dispatchEvent(new Event('storage'));
-    }
+    onNavigate('search');
   };
 
   return (
@@ -251,7 +230,8 @@ export const PreferredAgentsCarousel: React.FC<PreferredAgentsCarouselProps> = (
           className="flex items-stretch gap-4 sm:gap-6 overflow-x-auto no-scrollbar py-2 px-1 scroll-smooth"
         >
           {filteredAgents.map(agent => {
-            const isPhoneRevealed = revealedPhones[agent.id];
+            const isPhoneRevealed = false;
+            const revealedPhone = '';
 
             return (
               <div
@@ -348,12 +328,12 @@ export const PreferredAgentsCarousel: React.FC<PreferredAgentsCarouselProps> = (
                   <div>
                     {isPhoneRevealed ? (
                       <div className="text-[11px] font-mono font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">
-                        {agent.phone}
+                        {revealedPhone}
                       </div>
                     ) : (
                       <button
                         type="button"
-                        onClick={(e) => handleRevealPhone(agent, e)}
+                        onClick={(e) => handleRevealPhone(e)}
                         className="p-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs flex items-center gap-1 transition-all cursor-pointer shadow-xs hover:scale-105"
                         title="Contact Preferred Agent"
                       >
@@ -436,7 +416,7 @@ export const PreferredAgentsCarousel: React.FC<PreferredAgentsCarouselProps> = (
               <button
                 type="button"
                 onClick={(e) => {
-                  handleRevealPhone(selectedAgentForModal, e);
+                  handleRevealPhone(e);
                 }}
                 className="py-2.5 px-4 bg-teal-600 hover:bg-teal-700 text-white font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md"
               >

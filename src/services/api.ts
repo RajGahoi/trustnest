@@ -1,6 +1,7 @@
 import type { Listing, Category, Lead, Conversation, Message, AuditLog, UserRole } from '../types';
 
-const API_BASE = '/api/v1';
+const configuredApiBase = (import.meta as ImportMeta & { env: { VITE_API_BASE_URL?: string } }).env.VITE_API_BASE_URL;
+const API_BASE = configuredApiBase ? `${configuredApiBase.replace(/\/$/, '')}${configuredApiBase.endsWith('/api/v1') ? '' : '/api/v1'}` : '/api/v1';
 
 export interface AuthUser {
   id: string;
@@ -169,6 +170,10 @@ class ApiService {
 
   public async getListing(idOrSlug: string): Promise<Listing> {
     return this.request<Listing>(`/listings/${idOrSlug}`);
+  }
+
+  public async revealListingContact(id: string): Promise<{ sellerPhone: string; sellerEmail: string; revealsRemaining: number }> {
+    return this.request(`/listings/${encodeURIComponent(id)}/contact`, { method: 'POST' });
   }
 
   public async createListing(draft: any): Promise<Listing> {

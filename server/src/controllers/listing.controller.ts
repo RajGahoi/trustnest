@@ -67,6 +67,15 @@ export class ListingController {
     }
   }
 
+  public static async revealContact(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = ListingService.revealListingContact(req.params.id as string, req.user!);
+      res.status(200).json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   public static async createListing(req: Request, res: Response, next: NextFunction) {
     try {
       const user = req.user!;

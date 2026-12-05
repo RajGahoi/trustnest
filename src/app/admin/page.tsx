@@ -183,7 +183,7 @@ export const AdminPortalPage: React.FC = () => {
                       <div>
                         <div className="font-extrabold text-base text-navy-900">{listing.title}</div>
                         <div className="text-xs text-navy-700">{listing.locality}, {listing.city} · {listing.formattedPrice}</div>
-                        <div className="text-[11px] font-mono text-gray-500 mt-0.5">Seller: {listing.sellerName} · {listing.sellerPhone}</div>
+                        <div className="text-[11px] font-mono text-gray-500 mt-0.5">Seller: {listing.sellerName}</div>
                       </div>
                     </div>
 

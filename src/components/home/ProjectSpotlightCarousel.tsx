@@ -1,19 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ChevronLeft, ChevronRight, Phone, ArrowRight, Sparkles, MapPin } from 'lucide-react';
-import { store } from '../../mock/store';
-import { useLanguage } from '../../domain/i18n/LanguageContext';
+import { ChevronLeft, ChevronRight, MapPin, Sparkles } from 'lucide-react';
 
 interface ProjectItem {
   id: string;
   name: string;
   locality: string;
   road: string;
-  developer: string;
-  developerPhone: string;
   priceRange: string;
   image: string;
-  reraId: string;
-  highlights: string[];
 }
 
 const FEATURED_PROJECTS: ProjectItem[] = [
@@ -22,87 +16,53 @@ const FEATURED_PROJECTS: ProjectItem[] = [
     name: 'Mahindra AquaVista',
     locality: 'Mahindra City',
     road: '100 ft Wide GST Road',
-    developer: 'Mahindra Lifespaces',
-    developerPhone: '+91 98112 34567',
     priceRange: '₹85 Lac - ₹2.40 Cr',
     image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1600&q=80',
-    reraId: 'TN/01/Building/0124/2022',
-    highlights: ['100 ft Main Road Access', 'Township with Lakeview', 'Pre-certified Platinum Green']
   },
   {
     id: 'proj-2',
     name: 'DLF CyberCity IT Towers',
     locality: 'DLF Phase 2, Sector 24',
     road: '100 ft Sector Arterial Road',
-    developer: 'DLF Commercial',
-    developerPhone: '+91 98101 23456',
     priceRange: '₹4.20 Cr - ₹18.5 Cr',
     image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80',
-    reraId: 'HRERA-PKL-GGM-1420-2022',
-    highlights: ['Corporate IT Suites', '100% DG Power Backup', 'Direct Metro Connectivity']
   },
   {
     id: 'proj-3',
     name: 'Godrej Palm Retreat & Golf Enclave',
     locality: 'Sector 150',
     road: '60m Noida-Greater Noida Expressway',
-    developer: 'Godrej Properties',
-    developerPhone: '+91 98765 43210',
     priceRange: '₹1.75 Cr - ₹4.50 Cr',
     image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&q=80',
-    reraId: 'UPRERAPRJ12456',
-    highlights: ['Low Density Green Sector', 'Olympic Sports Complex', 'Gated 5-Tier Security']
   },
   {
     id: 'proj-4',
     name: 'Prestige Golfshire Luxury Mansions',
     locality: 'Nandi Hills Road, Bengaluru',
     road: '80 ft Wide Avenue Boulevard',
-    developer: 'Prestige Group',
-    developerPhone: '+91 98801 99887',
     priceRange: '₹5.50 Cr - ₹12.0 Cr',
     image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=80',
-    reraId: 'PRM/KA/RERA/1250/303/PR/171223',
-    highlights: ['18-Hole Championship Golf', 'Private Pool & Falcon Club', 'Helipad & Ultra-Luxury']
   },
   {
     id: 'proj-5',
     name: 'Ecotech Industrial & Logistics Corridor',
     locality: 'Greater Noida Industrial Zone',
     road: '80-100 ft Heavy Duty Industrial Corridor',
-    developer: 'Apex Logistics Infrastructure',
-    developerPhone: '+91 98188 55443',
     priceRange: '₹2.50 Cr - ₹9.00 Cr',
     image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1600&q=80',
-    reraId: 'GNIDA-IND-2024-88',
-    highlights: ['150-250 kW Heavy 3-Phase Power', 'Direct Dedicated Freight Corridor', 'Heavy Vehicle Transit Bay']
   }
 ];
 
 interface ProjectSpotlightCarouselProps {
-  onOpenSubscriptionModal: () => void;
   onExploreProject?: (query: string) => void;
 }
 
 export const ProjectSpotlightCarousel: React.FC<ProjectSpotlightCarouselProps> = ({
-  onOpenSubscriptionModal,
   onExploreProject
 }) => {
-  const { language } = useLanguage();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [revealedProjects, setRevealedProjects] = useState<Record<string, boolean>>({});
-  const [revealsRemaining, setRevealsRemaining] = useState(store.getContactRevealsRemaining());
   const timerRef = useRef<any>(null);
-
-  // Sync remaining reveals
-  useEffect(() => {
-    const handleStorage = () => {
-      setRevealsRemaining(store.getContactRevealsRemaining());
-    };
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, []);
 
   // Auto-scroll every 4.5 seconds
   useEffect(() => {
@@ -128,25 +88,6 @@ export const ProjectSpotlightCarousel: React.FC<ProjectSpotlightCarouselProps> =
   };
 
   const currentProject = FEATURED_PROJECTS[currentIndex];
-  const isPhoneRevealed = revealedProjects[currentProject.id];
-
-  const handleRevealPhone = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    const left = store.getContactRevealsRemaining();
-    if (left <= 0) {
-      onOpenSubscriptionModal();
-      return;
-    }
-
-    const ok = store.decrementContactReveal();
-    if (ok) {
-      setRevealedProjects(prev => ({ ...prev, [currentProject.id]: true }));
-      setRevealsRemaining(store.getContactRevealsRemaining());
-      window.dispatchEvent(new Event('storage'));
-    }
-  };
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -156,7 +97,7 @@ export const ProjectSpotlightCarousel: React.FC<ProjectSpotlightCarouselProps> =
           <span className="w-2.5 h-2.5 rounded-full bg-orange-500 animate-ping" />
           <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-navy-900 flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-orange-500" />
-            {language === 'hi' ? 'विशेष प्रोजेक्ट स्पॉटलाइट' : 'Featured Project Spotlight'}
+            Featured projects
           </h3>
         </div>
 
@@ -202,7 +143,7 @@ export const ProjectSpotlightCarousel: React.FC<ProjectSpotlightCarouselProps> =
                       Featured Project
                     </span>
                     <span className="text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-600/90 text-white backdrop-blur-md">
-                      RERA: {proj.reraId}
+Browse listings
                     </span>
                   </div>
 
@@ -269,54 +210,11 @@ export const ProjectSpotlightCarousel: React.FC<ProjectSpotlightCarouselProps> =
           </div>
         </div>
 
-        {/* Bottom Dark Action Ribbon (Identical to 99acres in user's image) */}
-        <div className="bg-[#131722] px-5 sm:px-8 py-3.5 sm:py-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-white">
-          {/* Left Side: Interested in this project by [Builder]? → */}
-          <div
-            onClick={() => onExploreProject && onExploreProject(currentProject.name)}
-            className="flex items-center gap-1.5 text-xs sm:text-sm text-gray-300 hover:text-white cursor-pointer transition-colors group/builder w-full sm:w-auto text-center sm:text-left justify-center sm:justify-start"
-          >
-            <span>{language === 'hi' ? 'क्या आप इस प्रोजेक्ट में रुचि रखते हैं?' : 'Interested in this project by'}</span>
-            <span className="font-extrabold text-white group-hover/builder:text-[#D92228] underline underline-offset-4 decoration-red-500/50">
-              {currentProject.developer}?
-            </span>
-            <ArrowRight className="w-4 h-4 text-[#D92228] group-hover/builder:translate-x-1 transition-transform shrink-0" />
-          </div>
-
-          {/* Right Side: Prominent Red "📞 View Number" Button (Signature MagicBricks & 99acres) */}
-          <div className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-2">
-            {isPhoneRevealed ? (
-              <div className="flex items-center gap-2 px-5 py-2.5 bg-emerald-500/20 border border-emerald-400 rounded-xl text-white font-mono font-bold text-sm tracking-wide">
-                <Phone className="w-4 h-4 text-emerald-400 animate-bounce" />
-                <span>{currentProject.developerPhone}</span>
-                <span className="text-[10px] text-emerald-300 bg-emerald-900/60 px-2 py-0.5 rounded font-sans">
-                  Verified Builder
-                </span>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={handleRevealPhone}
-                className={`w-full sm:w-auto px-7 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg ${revealsRemaining <= 0
-                    ? 'bg-amber-500 hover:bg-amber-600 text-gray-950 font-extrabold'
-                    : 'bg-[#D92228] hover:bg-[#BF1E23] text-white shadow-red-600/30'
-                  }`}
-              >
-                <Phone className="w-4 h-4 fill-white" />
-                <span>
-                  {revealsRemaining <= 0
-                    ? (language === 'hi' ? '🔒 नंबर देखें (सब्सक्राइब करें)' : '🔒 View Number (Subscribe)')
-                    : (language === 'hi' ? 'नंबर देखें (View Number)' : 'View Number')}
-                </span>
-                {revealsRemaining > 0 && (
-                  <span className="text-[10px] bg-white/25 px-2 py-0.5 rounded-full font-normal">
-                    {revealsRemaining} {language === 'hi' ? 'शेष' : 'left'}
-                  </span>
-                )}
-              </button>
-            )}
-          </div>
-        </div>
+        <div className="mt-4 flex justify-end">
+        <button type="button" onClick={() => onExploreProject?.(currentProject.name)} className="rounded-xl bg-[#D92228] px-6 py-3 text-sm font-bold text-white shadow-lg">
+          Browse matching listings
+        </button>
+      </div>
       </div>
     </div>
   );

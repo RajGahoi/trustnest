@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ChevronLeft, ChevronRight, Search, MapPin, Mic, Crosshair, ArrowRight, ShieldCheck, Sparkles, Layers } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, MapPin, Mic, Crosshair, ArrowRight, Sparkles, Layers } from 'lucide-react';
 import { useLanguage } from '../../domain/i18n/LanguageContext';
 import { VoiceSearchModal } from '../search/VoiceSearchModal';
 
@@ -13,94 +13,21 @@ export interface BillboardSlide {
   configuration: string;
   startingPrice: string;
   tagline: string;
-  reraNumber: string;
-  reraWebsite: string;
-  launchDate: string;
-  collectionAccount: string;
-  ifscCode: string;
-  bankNameAndAddress: string;
-  disclaimer: string;
   image: string;
 }
 
-const BILLBOARD_SLIDES: BillboardSlide[] = [
-  {
-    id: 'hero-leafsong',
-    developer: 'Hero Homes',
-    developerLogoText: 'Hero Homes PRESENTS',
-    projectName: 'Leafsong Retreat',
-    locality: 'Sector MU, Greater Noida',
-    subLocation: 'Near Pari Chowk & Yamuna Expressway',
-    configuration: '3 BHK PREMIUM RESIDENCES',
-    startingPrice: '₹1.93 Cr* Onwards',
-    tagline: 'LIFE AT EASE: BREATHE BETTER WITH AQI-CONTROLLED HOMES',
-    reraNumber: 'UPRERAPRJ414014/10/2026',
-    reraWebsite: 'www.up-rera.in',
-    launchDate: '09.10.2026',
-    collectionAccount: '9999077771405',
-    ifscCode: 'HDFC0004393',
-    bankNameAndAddress: 'HDFC Bank - B36 4003 & 4004 Express Trade Tower 2 Sector 132 Noida Uttar Pradesh 201301',
-    disclaimer: 'Disclaimer: The content and visuals in this advertisement are solely an artistic rendering for illustrative purposes and are not to scale. It does not constitute a legal offer or binding contract. All details subject to official RERA approvals.',
-    image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1800&q=85'
-  },
-  {
-    id: 'mahindra-aquavista',
-    developer: 'Mahindra Lifespaces',
-    developerLogoText: 'Mahindra Lifespaces PRESENTS',
-    projectName: 'Mahindra AquaVista',
-    locality: 'Mahindra City, 100 ft GST Road',
-    subLocation: 'Chengalpattu Industrial Corridor',
-    configuration: '2, 3 & 4 BHK LAKEVIEW HOMES',
-    startingPrice: '₹85 Lac* Onwards',
-    tagline: 'SUSTAINABLE TOWNSHIP WITH PRE-CERTIFIED PLATINUM GREEN CREDENTIALS',
-    reraNumber: 'TN/01/Building/0124/2022',
-    reraWebsite: 'www.rera.tn.gov.in',
-    launchDate: '15.03.2025',
-    collectionAccount: '9999011234567',
-    ifscCode: 'ICIC0000002',
-    bankNameAndAddress: 'ICICI Bank - Mahindra World City Branch, Chengalpattu Tamil Nadu 603004',
-    disclaimer: 'Disclaimer: All visual impressions are artist impressions. Approved by DTCP and TN RERA. Subject to regulatory approvals.',
-    image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1800&q=85'
-  },
-  {
-    id: 'dlf-cybercity',
-    developer: 'DLF Commercial',
-    developerLogoText: 'DLF Commercial PRESENTS',
-    projectName: 'DLF CyberCity IT Towers',
-    locality: 'DLF Phase 2, Sector 24',
-    subLocation: '100 ft Arterial Sector Road, Gurugram',
-    configuration: 'GRADE-A CORPORATE OFFICE SUITES',
-    startingPrice: '₹4.20 Cr* Onwards',
-    tagline: 'CAMPUS-STYLE HIGH INTEGRITY CORPORATE HQ WITH 100% DG BACKUP',
-    reraNumber: 'HRERA-PKL-GGM-1420-2022',
-    reraWebsite: 'www.haryanarera.gov.in',
-    launchDate: '12.01.2025',
-    collectionAccount: '9999022334455',
-    ifscCode: 'HDFC0000043',
-    bankNameAndAddress: 'HDFC Bank - DLF CyberCity Corporate Branch, Gurugram Haryana 122002',
-    disclaimer: 'Disclaimer: Leasable and saleable corporate suites. RERA Haryana registered with municipal approval letters on record.',
-    image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=85'
-  },
-  {
-    id: 'godrej-palm-retreat',
-    developer: 'Godrej Properties',
-    developerLogoText: 'Godrej Properties PRESENTS',
-    projectName: 'Godrej Palm Retreat',
-    locality: 'Sector 150, Noida-Greater Noida Expressway',
-    subLocation: 'India\'s First Low-Density Sports City',
-    configuration: '3 & 4 BHK RESORT-STYLE RESIDENCES',
-    startingPrice: '₹1.75 Cr* Onwards',
-    tagline: 'LOW-DENSITY RESORT LIVING SURROUNDED BY 42 ACRES OF GREEN COVER',
-    reraNumber: 'UPRERAPRJ12456',
-    reraWebsite: 'www.up-rera.in',
-    launchDate: '20.08.2025',
-    collectionAccount: '9999033445566',
-    ifscCode: 'UTIB0000123',
-    bankNameAndAddress: 'Axis Bank - Sector 150 Expressway Hub, Noida Uttar Pradesh 201310',
-    disclaimer: 'Disclaimer: Images are rendered architectural representations. RERA compliant and approved by Greater Noida Industrial Development Authority.',
-    image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1800&q=85'
-  }
-];
+const BILLBOARD_SLIDES: BillboardSlide[] = [{
+  id: 'property-search',
+  developer: '',
+  developerLogoText: 'TRUSTNEST PROPERTY SEARCH',
+  projectName: 'Find a property that fits your plans',
+  locality: 'Search homes, rentals, plots and commercial spaces',
+  subLocation: '',
+  configuration: 'Buy, rent or explore property',
+  startingPrice: '',
+  tagline: 'Compare listing details and contact owners directly.',
+  image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85'
+}];
 
 type SearchTab = 'BUY' | 'RENT' | 'PG' | 'NEW_LAUNCH' | 'COMMERCIAL' | 'PLOTS' | 'PROJECTS';
 
@@ -343,10 +270,6 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
                       </div>
 
                       {/* RERA Badge Pill */}
-                      <div className="mt-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/40 border border-white/20 text-xs font-mono font-medium text-white shadow-sm">
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                        <span>RERA: {slideItem.reraNumber}</span>
-                      </div>
                     </div>
                   </div>
 
@@ -393,65 +316,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
                     </div>
                   </div>
 
-                  {/* Right Column: UP RERA Box with QR Code, Bank Account & Disclaimer */}
-                  <div className="lg:col-span-4 hidden lg:block">
-                    <div className="p-4 rounded-2xl bg-black/55 border border-white/20 backdrop-blur-md text-[11px] space-y-2 text-gray-100 shadow-2xl">
-                      <div className="flex items-start gap-3">
-                        {/* Inline Sharp RERA QR Code SVG Pattern */}
-                        <div className="w-20 h-20 bg-white p-1 rounded-lg shrink-0 flex items-center justify-center shadow">
-                          <svg viewBox="0 0 100 100" className="w-full h-full" fill="#000000">
-                            <rect x="0" y="0" width="30" height="30" fill="#000" />
-                            <rect x="5" y="5" width="20" height="20" fill="#fff" />
-                            <rect x="10" y="10" width="10" height="10" fill="#000" />
 
-                            <rect x="70" y="0" width="30" height="30" fill="#000" />
-                            <rect x="75" y="5" width="20" height="20" fill="#fff" />
-                            <rect x="80" y="10" width="10" height="10" fill="#000" />
-
-                            <rect x="0" y="70" width="30" height="30" fill="#000" />
-                            <rect x="5" y="75" width="20" height="20" fill="#fff" />
-                            <rect x="10" y="80" width="10" height="10" fill="#000" />
-
-                            <rect x="35" y="10" width="10" height="10" fill="#000" />
-                            <rect x="50" y="20" width="10" height="10" fill="#000" />
-                            <rect x="35" y="35" width="30" height="10" fill="#000" />
-                            <rect x="40" y="50" width="20" height="20" fill="#000" />
-                            <rect x="70" y="45" width="10" height="15" fill="#000" />
-                            <rect x="85" y="70" width="10" height="20" fill="#000" />
-                            <rect x="45" y="75" width="15" height="15" fill="#000" />
-                          </svg>
-                        </div>
-
-                        {/* RERA Legal Details */}
-                        <div className="space-y-1 leading-tight overflow-hidden">
-                          <p className="font-bold text-white text-[11px]">
-                            RERA Reg. No.: <span className="text-orange-400 font-mono">{slideItem.reraNumber}</span>
-                          </p>
-                          <p className="text-[10px] text-gray-300">
-                            Website: <a href={`https://${slideItem.reraWebsite}`} target="_blank" rel="noreferrer" className="text-sky-300 underline hover:text-white transition-colors">{slideItem.reraWebsite}</a>
-                          </p>
-                          <p className="text-[10px] text-gray-300">
-                            Launch Date: <span className="font-semibold text-white">{slideItem.launchDate}</span>
-                          </p>
-                          <p className="text-[10px] text-gray-300">
-                            Collection A/c: <span className="font-mono text-white">{slideItem.collectionAccount}</span>
-                          </p>
-                          <p className="text-[10px] text-gray-300">
-                            IFSC: <span className="font-mono text-white">{slideItem.ifscCode}</span>
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="pt-1.5 border-t border-white/10 text-[9px] text-gray-300 leading-snug">
-                        <p className="font-semibold text-gray-200">
-                          Bank: {slideItem.bankNameAndAddress}
-                        </p>
-                        <p className="mt-1 line-clamp-2 text-gray-300 italic">
-                          {slideItem.disclaimer}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>

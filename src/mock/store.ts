@@ -298,28 +298,36 @@ class LocalStore {
 
   // Enrich listings with complete Indian Real Estate specifics if missing
   private enrichListingDetails(listing: Listing): Listing {
-    const attrs = listing.attributes || {}; const areaSqFt = attrs.areaSqFt || (attrs.areaUnit === "bigha" ? (attrs.area || 1) * 27225 : attrs.areaUnit === "acre" ? (attrs.area || 1) * 43560 : attrs.area || 1650); const displayArea = attrs.area || areaSqFt; const displayAreaUnit = (attrs.areaUnit as any) || "sqft"; const roadWidth = attrs.roadWidth || "60 ft Wide Sector Road"; const zoning = String(attrs.zoning || "").toLowerCase(); const landUse = zoning.includes("agri") ? "AGRICULTURAL" : zoning.includes("indust") ? "INDUSTRIAL" : zoning.includes("commerc") ? "COMMERCIAL" : "RESIDENTIAL"; const pricePerSqFt = areaSqFt > 0 ? Math.round(listing.price / areaSqFt) : 0; const enriched: Listing = { ...listing, propertyDetails: listing.propertyDetails || { areaSqFt, displayArea, displayAreaUnit, roadWidth,
-        pricePerSqFt,
-        reraId: listing.attributes.reraId || (listing.sellerType === 'BUILDER' ? 'UPRERAPRJ' + Math.floor(10000 + Math.random() * 90000) : undefined),
-        reraApproved: listing.sellerType === 'BUILDER' || listing.trustScore.overallScore >= 85,
-        ownershipType: (listing.attributes.ownership as any) || 'FREEHOLD',
-        landUse: landUse as any,
-        approvedAuthority: listing.location.city.includes('Noida') ? 'NOIDA Authority Approved Layout' : 'Municipal Corporation Approved',
-        possessionStatus: 'READY_TO_MOVE',
-        furnishing: listing.attributes.furnishing || 'Semi-Furnished',
-        bhk: listing.attributes.bhk || '3 BHK',
-        nearby: getNearbyLandmarks(listing.location.city, listing.location.locality)
+    // Keep supplied facts intact; never synthesize verification, amenities, or property measurements.
+    const attributes = listing.attributes || {};
+    return {
+      ...listing,
+      propertyDetails: listing.propertyDetails || {
+        areaSqFt: attributes.carpetArea || attributes.area,
+        displayArea: attributes.carpetArea || attributes.area,
+        displayAreaUnit: attributes.areaUnit || 'sqft',
+        pricePerSqFt: Number(attributes.carpetArea || attributes.area) > 0
+          ? Math.round(listing.price / Number(attributes.carpetArea || attributes.area))
+          : 0,
+        roadWidth: attributes.roadWidth,
+        reraId: attributes.reraId,
+        reraApproved: Boolean(attributes.reraVerified && attributes.reraId),
+        ownershipType: attributes.ownership,
+        landUse: attributes.zoning,
+        possessionStatus: attributes.availability,
+        furnishing: attributes.furnishing,
+        bhk: attributes.bhk,
+        facing: attributes.facing
       },
       verificationChecks: listing.verificationChecks || {
-        phoneVerified: true,
-        emailVerified: true,
-        identityChecked: listing.trustScore.overallScore >= 75,
-        documentsReviewed: listing.trustScore.overallScore >= 80,
-        reraVerified: listing.sellerType === 'BUILDER' || listing.trustScore.overallScore >= 90,
-        siteVisitDone: listing.trustScore.overallScore >= 92
+        phoneVerified: false,
+        emailVerified: false,
+        identityChecked: false,
+        documentsReviewed: false,
+        reraVerified: false,
+        siteVisitDone: false
       }
     };
-    return enriched;
   }
 
   // --- Persistence helpers ---
@@ -679,8 +687,8 @@ class LocalStore {
       },
       sellerId: 'usr-curr-user',
       sellerName: 'Authentic Verified Seller',
-      sellerPhone: '+91 98765 00000',
-      sellerEmail: 'seller@trustnest.in',
+      sellerPhone: '',
+      sellerEmail: '',
       sellerType: (draft.sellerType as any) || 'OWNER',
       sellerAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
       sellerRating: 5.0,

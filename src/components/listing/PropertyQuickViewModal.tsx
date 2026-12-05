@@ -3,7 +3,7 @@ import { X, ChevronLeft, ChevronRight, MapPin, CheckCircle, ShieldCheck, Phone, 
 import type { Listing } from '../../types';
 import { TrustBadge } from '../trust/TrustBadge';
 import { formatINR } from '../../domain/india/currency';
-import { store } from '../../mock/store';
+import { api } from '../../services/api';
 import { useLanguage } from '../../domain/i18n/LanguageContext';
 import { LivePropertyDemoModal } from './LivePropertyDemoModal';
 import { DownloadBrochureModal } from '../brochure/DownloadBrochureModal';
@@ -26,23 +26,17 @@ export const PropertyQuickViewModal: React.FC<PropertyQuickViewModalProps> = ({
   const { t } = useLanguage();
   const [currentImgIndex, setCurrentImgIndex] = useState(0);
   const [phoneRevealed, setPhoneRevealed] = useState(false);
-  const [revealsRemaining, setRevealsRemaining] = useState(store.getContactRevealsRemaining());
+  const [revealedPhone, setRevealedPhone] = useState('');
+  const [contactError, setContactError] = useState('');
   const [liveDemoModalOpen, setLiveDemoModalOpen] = useState(false);
   const [brochureModalOpen, setBrochureModalOpen] = useState(false);
 
   useEffect(() => {
     setCurrentImgIndex(0);
     setPhoneRevealed(false);
-    setRevealsRemaining(store.getContactRevealsRemaining());
+    setRevealedPhone('');
+    setContactError('');
   }, [listing]);
-
-  useEffect(() => {
-    const handleStorage = () => {
-      setRevealsRemaining(store.getContactRevealsRemaining());
-    };
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, []);
 
   if (!isOpen || !listing) return null;
 
@@ -50,34 +44,35 @@ export const PropertyQuickViewModal: React.FC<PropertyQuickViewModalProps> = ({
     'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80'
   ];
 
-  const handleRevealPhone = () => {
-    const left = store.getContactRevealsRemaining();
-    if (left <= 0) {
-      if (onOpenSubscriptionModal) onOpenSubscriptionModal();
+  const handleRevealPhone = async () => {
+    setContactError('');
+    if (!api.getToken()) {
+      setContactError('Sign in to request seller contact details.');
       return;
     }
-    const ok = store.decrementContactReveal();
-    if (ok) {
+    try {
+      const result = await api.revealListingContact(listing.id);
+      setRevealedPhone(result.sellerPhone);
       setPhoneRevealed(true);
-      setRevealsRemaining(store.getContactRevealsRemaining());
-      window.dispatchEvent(new Event('storage'));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Contact details could not be loaded.';
+      setContactError(message);
+      if (message.includes('3 free monthly contact reveals')) onOpenSubscriptionModal?.();
     }
   };
 
-  const roadWidth = listing.attributes?.roadWidth || listing.propertyDetails?.roadWidth || '60 ft Main Sector Road';
-  const zoning = listing.attributes?.zoning || 'Approved Commercial / Residential';
-  const facing = listing.attributes?.facing || 'East Facing';
+  const roadWidth = listing.attributes?.roadWidth || listing.propertyDetails?.roadWidth;
+  const zoning = listing.attributes?.zoning;
+  const facing = listing.attributes?.facing || listing.propertyDetails?.facing;
   const areaUnit = listing.attributes?.areaUnit || listing.propertyDetails?.displayAreaUnit || 'sq.ft';
   const areaVal = listing.attributes?.area || listing.propertyDetails?.displayArea || listing.propertyDetails?.areaSqFt || 'N/A';
 
-  const amenities = [
-    listing.attributes?.powerBackup || (listing.attributes?.powerCapacity ? `${listing.attributes.powerCapacity} 3-Phase Power` : '100% DG Power Backup'),
-    listing.attributes?.waterSource || '24/7 Water Supply & Tubewell',
-    'Wide Road Direct Highway / Sector Access',
-    listing.attributes?.parking ? 'Reserved Private Parking' : 'Visitor & Loading Bay Parking',
-    listing.propertyDetails?.reraId ? `RERA Approved (${listing.propertyDetails.reraId})` : 'Municipal Authority Approved Layout',
-    'Gated Compound with 24/7 CCTV & Security'
-  ];
+  const amenities: string[] = listing.attributes?.amenities || [
+    listing.attributes?.powerBackup,
+    listing.attributes?.waterSource,
+    listing.attributes?.parking ? 'Parking' : undefined,
+    listing.attributes?.security ? 'Security' : undefined
+  ].filter((amenity): amenity is string => Boolean(amenity));
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-navy-950/80 backdrop-blur-sm overflow-y-auto">
@@ -220,7 +215,7 @@ export const PropertyQuickViewModal: React.FC<PropertyQuickViewModalProps> = ({
               <span className="text-2xl">🛣️</span>
               <div>
                 <p className="text-[10px] text-cream-200 uppercase tracking-widest font-extrabold">{t('roadAccessTitle')}</p>
-                <p className="text-sm font-bold text-amber-soft">{roadWidth}</p>
+                <p className="text-sm font-bold text-amber-soft">{roadWidth || 'Not provided'}</p>
               </div>
             </div>
           </div>
@@ -233,15 +228,15 @@ export const PropertyQuickViewModal: React.FC<PropertyQuickViewModalProps> = ({
             </div>
             <div className="p-3.5 bg-cream-50 rounded-2xl border border-navy-900/10">
               <p className="text-[10px] text-navy-600 uppercase font-extrabold">{t('landZoning')}</p>
-              <p className="text-sm font-bold text-navy-900 mt-0.5 truncate">{zoning}</p>
+              <p className="text-sm font-bold text-navy-900 mt-0.5 truncate">{zoning || 'Not provided'}</p>
             </div>
             <div className="p-3.5 bg-cream-50 rounded-2xl border border-navy-900/10">
               <p className="text-[10px] text-navy-600 uppercase font-extrabold">{t('roadFrontage')}</p>
-              <p className="text-sm font-bold text-orange-600 mt-0.5">{roadWidth}</p>
+              <p className="text-sm font-bold text-orange-600 mt-0.5">{roadWidth || 'Not provided'}</p>
             </div>
             <div className="p-3.5 bg-cream-50 rounded-2xl border border-navy-900/10">
               <p className="text-[10px] text-navy-600 uppercase font-extrabold">{t('facing')}</p>
-              <p className="text-sm font-bold text-navy-900 mt-0.5">{facing}</p>
+              <p className="text-sm font-bold text-navy-900 mt-0.5">{facing || 'Not provided'}</p>
             </div>
           </div>
 
@@ -263,12 +258,12 @@ export const PropertyQuickViewModal: React.FC<PropertyQuickViewModalProps> = ({
               {t('amenitiesTitle')}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {amenities.map((item, idx) => (
+              {amenities.length ? amenities.map((item, idx) => (
                 <div key={idx} className="flex items-center gap-2.5 p-2.5 bg-white rounded-xl border border-navy-900/10 text-xs font-semibold text-navy-900">
                   <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
                   <span>{item}</span>
                 </div>
-              ))}
+              )) : <p className="text-xs text-navy-600">No amenities listed.</p>}
             </div>
           </div>
 
@@ -286,7 +281,7 @@ export const PropertyQuickViewModal: React.FC<PropertyQuickViewModalProps> = ({
                   <CheckCircle className="w-4 h-4 text-emerald-400" />
                 </div>
                 <p className="text-xs text-cream-300">
-                  {listing.sellerType} • Rating: {listing.sellerRating}/5.0 • KYC Verified
+                  {listing.sellerType} • Rating: {listing.sellerRating}/5.0
                 </p>
               </div>
             </div>
@@ -297,32 +292,23 @@ export const PropertyQuickViewModal: React.FC<PropertyQuickViewModalProps> = ({
                 <div className="flex items-center gap-2.5 px-4 py-2.5 bg-emerald-500/20 border border-emerald-400 rounded-xl">
                   <Phone className="w-4 h-4 text-emerald-400 animate-bounce" />
                   <span className="font-mono font-bold text-base text-white tracking-wide">
-                    {listing.sellerPhone}
+                    {revealedPhone}
                   </span>
                 </div>
               ) : (
                 <button
                   type="button"
                   onClick={handleRevealPhone}
-                  className={`w-full sm:w-auto px-5 py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer ${
-                    revealsRemaining <= 0
-                      ? 'bg-amber-500 hover:bg-amber-600 text-navy-950'
-                      : 'bg-orange-500 hover:bg-orange-600 text-white shadow-orange-glow'
-                  }`}
+                  className="w-full sm:w-auto px-5 py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer bg-orange-500 hover:bg-orange-600 text-white shadow-orange-glow"
                 >
                   <Phone className="w-4 h-4" />
                   <span>
-                    {revealsRemaining <= 0
-                      ? t('limitReachedSubscribe')
-                      : `+91 ${listing.sellerPhone.slice(4, 7)} •••••• [${t('clickToReveal')}]`}
+                    {t('clickToReveal')}
                   </span>
-                  {revealsRemaining > 0 && (
-                    <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-sans">
-                      {revealsRemaining} {t('revealsLeft')}
-                    </span>
-                  )}
+
                 </button>
               )}
+              {contactError && <p role="status" className="text-xs text-red-200">{contactError}</p>}
 
               {/* Download Brochure (PDF) Button */}
               <button
@@ -335,11 +321,6 @@ export const PropertyQuickViewModal: React.FC<PropertyQuickViewModalProps> = ({
                 <span>Download Brochure (PDF)</span>
               </button>
 
-              <p className="text-[10px] text-cream-400">
-                {revealsRemaining > 0
-                  ? `${revealsRemaining} ${t('freeQuotaHint')}`
-                  : t('quotaExhaustedHint')}
-              </p>
             </div>
           </div>
         </div>

@@ -29,10 +29,11 @@ app.use(
     origin: (origin, callback) => {
       // Allow requests with no origin (like mobile apps, curl, postman)
       if (!origin) return callback(null, true);
-      if (config.corsOrigins.includes(origin) || origin.startsWith('http://localhost:')) {
+      const isLocalDevelopmentOrigin = config.nodeEnv !== 'production' && origin.startsWith('http://localhost:');
+      if (config.corsOrigins.includes(origin) || isLocalDevelopmentOrigin) {
         return callback(null, true);
       }
-      return callback(null, true); // Permissive in dev, validated in production
+      return callback(new Error('Origin not allowed by CORS.'));
     },
     credentials: true
   })
