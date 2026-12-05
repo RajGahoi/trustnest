@@ -35,7 +35,10 @@ export function seedDatabase(): void {
 
   // 2. Seed Default Accounts
   const salt = bcrypt.genSaltSync(10);
-  const defaultPasswordHash = bcrypt.hashSync(crypto.randomBytes(32).toString('hex'), salt);
+  const seedPassword = process.env.NODE_ENV === 'test'
+    ? (process.env.TEST_SEED_PASSWORD || 'TrustNest@2026')
+    : crypto.randomBytes(32).toString('hex');
+  const defaultPasswordHash = bcrypt.hashSync(seedPassword, salt);
 
   const defaultUsers = [
     {
@@ -104,7 +107,7 @@ export function seedDatabase(): void {
       new Date().toISOString()
     );
   }
-  console.log(`[Seed] Seeded ${defaultUsers.length} local-only accounts with random passwords.`);
+  console.log(`[Seed] Seeded ${defaultUsers.length} local-only accounts${process.env.NODE_ENV === 'test' ? ' for integration tests' : ' with random passwords'}.`);
 
   // 3. Seed Vendor Organizations & Members
   const insertOrg = db.prepare(`
