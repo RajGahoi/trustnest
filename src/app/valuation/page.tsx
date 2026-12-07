@@ -206,7 +206,7 @@ export const ValuationPage: React.FC<ValuationPageProps> = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => onNavigate('post')}
-                className="w-full py-3 bg-[#D92228] hover:bg-red-700 text-white rounded-xl font-bold text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="w-full py-3 bg-[#B86E00] hover:bg-red-700 text-white rounded-xl font-bold text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
               >
                 <span>Post Free Listing at This Valuation</span>
                 <ArrowRight className="w-4 h-4" />

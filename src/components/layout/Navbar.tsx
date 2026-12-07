@@ -157,14 +157,16 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
+      {!currentRoute.startsWith('listing') && (
       <div className="fixed bottom-4 right-4 z-40 flex flex-col gap-2 sm:bottom-6 sm:right-6" aria-label="Contact TrustNest">
-        <button type="button" onClick={() => { setAuthTab('login'); setRoleModalOpen(true); }} className="flex items-center gap-2 rounded-full bg-navy-900 px-4 py-3 text-xs font-bold text-white shadow-lg" aria-label="Request a call from TrustNest">
+        <a href="tel:+919876543210" className="flex items-center gap-2 rounded-full bg-navy-900 px-4 py-3 text-xs font-bold text-white shadow-lg" aria-label="Request a call from TrustNest">
           <Phone className="h-4 w-4" /> Request call
-        </button>
-        <button type="button" onClick={() => { setAuthTab('login'); setRoleModalOpen(true); }} className="flex items-center gap-2 rounded-full bg-trust-green px-4 py-3 text-xs font-bold text-white shadow-lg" aria-label="Start a TrustNest WhatsApp enquiry">
+        </a>
+        <a href="https://wa.me/919876543210?text=Hi%20TrustNest%2C%20I%20would%20like%20to%20enquire%20about%20a%20property." target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-full bg-trust-green px-4 py-3 text-xs font-bold text-white shadow-lg" aria-label="Start a TrustNest WhatsApp enquiry">
           <MessageCircle className="h-4 w-4" /> WhatsApp enquiry
-        </button>
+        </a>
       </div>
+      )}
       <header
         style={{ transform: hidden ? 'translateY(-110%)' : 'translateY(0)', transition: 'transform 0.5s cubic-bezier(0.16,1,0.3,1), padding 0.3s, background 0.3s' }}
         className={`fixed top-0 left-0 right-0 z-40 ${
@@ -226,17 +228,17 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Desktop Search Trigger */}
           <button
             onClick={onOpenSearch}
-            className="hidden md:flex items-center gap-3 px-4 py-2 bg-white/80 border border-navy-900/15 rounded-full shadow-sm text-navy-700 hover:border-orange-500 hover:bg-white transition-all w-72 text-sm cursor-pointer"
+            className="hidden md:flex items-center gap-3 px-4 py-2 bg-white/80 border border-navy-900/15 rounded-full shadow-sm text-navy-700 hover:border-orange-500 hover:bg-white transition-all w-44 xl:w-52 text-sm cursor-pointer"
           >
             <Search className="w-4 h-4 text-orange-500 shrink-0" />
             <span className="text-navy-700/70 truncate">Search verified properties, cars, items...</span>
-            <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-cream-200 text-navy-900 rounded border border-navy-900/10 ml-auto">
+            <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-cream-200 text-navy-900 rounded border border-navy-900/10 ml-auto">
               ⌘K
             </kbd>
           </button>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1 text-sm font-semibold text-navy-900">
+          <nav className="hidden 2xl:flex whitespace-nowrap items-center gap-1 text-sm font-semibold text-navy-900">
             {navLinks.map(link => {
               const active = isLinkActive(link);
               return (
@@ -244,7 +246,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={link.route}
                   href={link.href}
                   onClick={(e) => handleLinkClick(e, link.route)}
-                  className={`relative px-3.5 py-1.5 rounded-full cursor-pointer transition-colors ${
+                  className={`relative whitespace-nowrap px-3.5 py-1.5 rounded-full cursor-pointer transition-colors ${
                     active ? 'text-navy-950 font-bold' : 'hover:text-orange-600'
                   }`}
                 >
@@ -358,7 +360,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => { setAuthTab('login'); setAuthError(''); setRoleModalOpen(true); }}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-cream-200 text-navy-900 border border-navy-900/15 rounded-full text-xs font-bold hover:bg-cream-300 transition-colors cursor-pointer"
+              className="hidden sm:flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 bg-cream-200 text-navy-900 border border-navy-900/15 rounded-full text-xs font-bold hover:bg-cream-300 transition-colors cursor-pointer"
               aria-label={authUser ? 'Account settings' : 'Sign in'}
             >
               <UserCheck className="w-3.5 h-3.5 text-orange-500" />
@@ -369,7 +371,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <a
               href="#post"
               onClick={(e) => handleLinkClick(e, 'post')}
-              className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 bg-navy-900 hover:bg-navy-950 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md transition-all cursor-pointer"
+              className="flex items-center gap-1.5 whitespace-nowrap px-3.5 sm:px-4 py-2 bg-navy-900 hover:bg-navy-950 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md transition-all cursor-pointer"
             >
               <PlusCircle className="w-3.5 h-3.5 text-orange-400 stroke-[2.5]" />
               <span className="hidden sm:inline">{language === 'hi' ? 'प्रॉपर्टी पोस्ट करें' : 'Post property'}</span>
@@ -383,7 +385,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl text-navy-900 hover:bg-cream-200"
+              className="2xl:hidden p-2 rounded-xl text-navy-900 hover:bg-cream-200"
               aria-label="Open Menu"
             >
               <Menu className="w-6 h-6" />
@@ -393,7 +395,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-cream-50 border-b border-navy-900/10 p-4 space-y-3 animate-fadeIn shadow-lg absolute top-0 left-0 right-0 z-50">
+          <div className="2xl:hidden bg-cream-50 border-b border-navy-900/10 p-4 space-y-3 animate-fadeIn shadow-lg absolute top-0 left-0 right-0 z-50">
             <div className="flex justify-end pb-2">
               <button
                 type="button"

@@ -66,7 +66,7 @@ export const EmiCalculatorPage: React.FC<EmiCalculatorPageProps> = ({ onNavigate
         <button
           type="button"
           onClick={() => onNavigate('home')}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-gray-700 hover:text-[#D92228] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-gray-700 hover:text-[#8A5300] transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Home</span>
@@ -75,7 +75,7 @@ export const EmiCalculatorPage: React.FC<EmiCalculatorPageProps> = ({ onNavigate
         <button
           type="button"
           onClick={() => onNavigate('loans')}
-          className="text-xs font-bold text-[#D92228] hover:underline flex items-center gap-1 cursor-pointer"
+          className="text-xs font-bold text-[#8A5300] hover:underline flex items-center gap-1 cursor-pointer"
         >
           <span>Compare 40+ Bank Offers</span>
           <ArrowRight className="w-4 h-4" />
@@ -84,7 +84,7 @@ export const EmiCalculatorPage: React.FC<EmiCalculatorPageProps> = ({ onNavigate
 
       {/* Main Title */}
       <div className="text-center max-w-3xl mx-auto space-y-3">
-        <div className="w-12 h-12 rounded-2xl bg-red-100 text-[#D92228] flex items-center justify-center mx-auto">
+        <div className="w-12 h-12 rounded-2xl bg-red-100 text-[#8A5300] flex items-center justify-center mx-auto">
           <Calculator className="w-7 h-7 stroke-[2.2]" />
         </div>
         <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-navy-950 tracking-tight">
@@ -115,7 +115,7 @@ export const EmiCalculatorPage: React.FC<EmiCalculatorPageProps> = ({ onNavigate
                 step={100000}
                 value={loanAmount}
                 onChange={e => setLoanAmount(Number(e.target.value))}
-                className="w-full accent-[#D92228] cursor-pointer"
+                className="w-full accent-[#B86E00] cursor-pointer"
               />
               <div className="flex justify-between text-[10px] text-gray-400 mt-1 font-mono">
                 <span>₹5 Lacs</span>
@@ -128,7 +128,7 @@ export const EmiCalculatorPage: React.FC<EmiCalculatorPageProps> = ({ onNavigate
             <div>
               <div className="flex justify-between items-center text-xs font-bold text-gray-700 mb-2">
                 <span className="uppercase">2. Interest Rate (% per annum)</span>
-                <span className="font-mono text-base font-black text-[#D92228] bg-red-50 px-3 py-1 rounded-xl">
+                <span className="font-mono text-base font-black text-[#8A5300] bg-red-50 px-3 py-1 rounded-xl">
                   {interestRate}%
                 </span>
               </div>
@@ -139,7 +139,7 @@ export const EmiCalculatorPage: React.FC<EmiCalculatorPageProps> = ({ onNavigate
                 step={0.05}
                 value={interestRate}
                 onChange={e => setInterestRate(Number(e.target.value))}
-                className="w-full accent-[#D92228] cursor-pointer"
+                className="w-full accent-[#B86E00] cursor-pointer"
               />
               <div className="flex justify-between text-[10px] text-gray-400 mt-1 font-mono">
                 <span>6.5% (Lowest Bank Offer)</span>
@@ -163,7 +163,7 @@ export const EmiCalculatorPage: React.FC<EmiCalculatorPageProps> = ({ onNavigate
                 step={1}
                 value={tenureYears}
                 onChange={e => setTenureYears(Number(e.target.value))}
-                className="w-full accent-[#D92228] cursor-pointer"
+                className="w-full accent-[#B86E00] cursor-pointer"
               />
               <div className="flex justify-between text-[10px] text-gray-400 mt-1 font-mono">
                 <span>1 Year</span>
@@ -190,7 +190,7 @@ export const EmiCalculatorPage: React.FC<EmiCalculatorPageProps> = ({ onNavigate
               <span className="text-xs font-bold text-gray-500 uppercase tracking-wider block">
                 Monthly Loan EMI
               </span>
-              <p className="font-mono font-black text-3xl sm:text-4xl text-[#D92228] mt-1.5">
+              <p className="font-mono font-black text-3xl sm:text-4xl text-[#8A5300] mt-1.5">
                 {formatINR(calculatedEmi)}
               </p>
               <span className="text-[11px] text-gray-500 block mt-1">
@@ -202,11 +202,11 @@ export const EmiCalculatorPage: React.FC<EmiCalculatorPageProps> = ({ onNavigate
             <div className="space-y-2 text-left">
               <div className="flex justify-between text-xs font-bold">
                 <span className="text-navy-950">Principal: {principalPercentage}%</span>
-                <span className="text-[#D92228]">Interest: {interestPercentage}%</span>
+                <span className="text-[#8A5300]">Interest: {interestPercentage}%</span>
               </div>
               <div className="h-3 w-full rounded-full bg-gray-200 overflow-hidden flex">
                 <div style={{ width: `${principalPercentage}%` }} className="bg-navy-900 h-full" />
-                <div style={{ width: `${interestPercentage}%` }} className="bg-[#D92228] h-full" />
+                <div style={{ width: `${interestPercentage}%` }} className="bg-[#B86E00] h-full" />
               </div>
             </div>
 
@@ -220,7 +220,7 @@ export const EmiCalculatorPage: React.FC<EmiCalculatorPageProps> = ({ onNavigate
               </div>
               <div className="p-3 bg-white rounded-2xl border border-gray-200 shadow-2xs">
                 <span className="text-[10px] text-gray-500 font-bold uppercase block">Total Interest</span>
-                <p className="font-mono font-extrabold text-sm sm:text-base text-[#D92228] mt-0.5">
+                <p className="font-mono font-extrabold text-sm sm:text-base text-[#8A5300] mt-0.5">
                   {formatINR(totalInterest)}
                 </p>
               </div>
@@ -237,7 +237,7 @@ export const EmiCalculatorPage: React.FC<EmiCalculatorPageProps> = ({ onNavigate
             <button
               type="button"
               onClick={() => onNavigate('loans')}
-              className="w-full py-3.5 bg-[#D92228] hover:bg-red-700 text-white rounded-2xl font-extrabold text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-95"
+              className="w-full py-3.5 bg-[#B86E00] hover:bg-red-700 text-white rounded-2xl font-extrabold text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-95"
             >
               <span>Explore Bank Offers for {formatINR(calculatedEmi)}/mo</span>
               <ArrowRight className="w-4 h-4" />
@@ -250,7 +250,7 @@ export const EmiCalculatorPage: React.FC<EmiCalculatorPageProps> = ({ onNavigate
       <div className="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Table className="w-5 h-5 text-[#D92228]" />
+            <Table className="w-5 h-5 text-[#8A5300]" />
             <h3 className="font-display text-lg sm:text-xl font-bold text-navy-950">
               Year-by-Year Loan Amortization Schedule
             </h3>
@@ -282,7 +282,7 @@ export const EmiCalculatorPage: React.FC<EmiCalculatorPageProps> = ({ onNavigate
                   <tr key={row.year} className="hover:bg-gray-50/80">
                     <td className="py-3 px-4 font-bold text-navy-950 font-sans">Year {row.year}</td>
                     <td className="py-3 px-4 text-right text-emerald-700">{formatINR(row.principalPaid)}</td>
-                    <td className="py-3 px-4 text-right text-[#D92228]">{formatINR(row.interestPaid)}</td>
+                    <td className="py-3 px-4 text-right text-[#8A5300]">{formatINR(row.interestPaid)}</td>
                     <td className="py-3 px-4 text-right font-bold text-navy-950">{formatINR(row.totalYearPayment)}</td>
                     <td className="py-3 px-4 text-right font-bold text-gray-600">{formatINR(row.closingBalance)}</td>
                   </tr>

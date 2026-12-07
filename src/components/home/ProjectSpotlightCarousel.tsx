@@ -139,7 +139,7 @@ export const ProjectSpotlightCarousel: React.FC<ProjectSpotlightCarouselProps> =
                 {/* Top Left Branding Overlay (Exact 99acres style) */}
                 <div className="absolute top-4 sm:top-7 left-4 sm:left-7 z-10 text-white max-w-xl">
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="text-[10px] sm:text-xs font-extrabold uppercase px-3 py-1 rounded-full bg-[#D92228] text-white shadow-md">
+                    <span className="text-[10px] sm:text-xs font-extrabold uppercase px-3 py-1 rounded-full bg-[#B86E00] text-white shadow-md">
                       Featured Project
                     </span>
                     <span className="text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-600/90 text-white backdrop-blur-md">
@@ -155,13 +155,13 @@ Browse listings
                   </h2>
 
                   <p className="text-xs sm:text-sm font-semibold text-gray-100 mt-1 flex items-center gap-1.5 drop-shadow">
-                    <MapPin className="w-3.5 h-3.5 text-[#E4222D] shrink-0" />
+                    <MapPin className="w-3.5 h-3.5 text-[#B86E00] shrink-0" />
                     <span>{proj.locality}, {proj.road}</span>
                   </p>
 
                   {/* Price & Road Access highlights */}
                   <div className="mt-3 hidden sm:flex items-center gap-2 flex-wrap">
-                    <span className="px-3.5 py-1.5 rounded-xl bg-black/50 backdrop-blur-md text-[#FBBF24] font-black text-xs border border-white/20 shadow-md">
+                    <span className="px-3.5 py-1.5 rounded-xl bg-black/50 backdrop-blur-md text-[#FBB52E] font-black text-xs border border-white/20 shadow-md">
                       💰 {proj.priceRange}
                     </span>
                     <span className="px-3.5 py-1.5 rounded-xl bg-black/50 backdrop-blur-md text-gray-100 font-bold text-xs border border-white/20 shadow-md">
@@ -201,7 +201,7 @@ Browse listings
                 type="button"
                 onClick={() => setCurrentIndex(idx)}
                 className={`transition-all rounded-full cursor-pointer ${currentIndex === idx
-                    ? 'w-7 h-2 bg-[#D92228] shadow-sm scale-105'
+                    ? 'w-7 h-2 bg-[#B86E00] shadow-sm scale-105'
                     : 'w-2 h-2 bg-white/50 hover:bg-white'
                   }`}
                 aria-label={`Go to slide ${idx + 1}`}
@@ -211,7 +211,7 @@ Browse listings
         </div>
 
         <div className="mt-4 flex justify-end">
-        <button type="button" onClick={() => onExploreProject?.(currentProject.name)} className="rounded-xl bg-[#D92228] px-6 py-3 text-sm font-bold text-white shadow-lg">
+        <button type="button" onClick={() => onExploreProject?.(currentProject.name)} className="rounded-xl bg-[#B86E00] px-6 py-3 text-sm font-bold text-white shadow-lg">
           Browse matching listings
         </button>
       </div>

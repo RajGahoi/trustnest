@@ -1,10 +1,35 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 
 // https://vite.dev/config/
-export default defineConfig({
+/** Production-only Content-Security-Policy (a <meta> tag, since GitHub Pages can't send headers). */
+function cspPlugin(apiOrigin: string) {
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self' https://checkout.razorpay.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    `connect-src 'self' ${apiOrigin} https://api.razorpay.com https://lumberjack.razorpay.com`.replace(/\s+/g, ' ').trim(),
+    "frame-src https://api.razorpay.com https://checkout.razorpay.com",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; ');
+  return {
+    name: 'trustnest-csp',
+    apply: 'build' as const,
+    transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: csp }, injectTo: 'head-prepend' as const }],
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  let apiOrigin = '';
+  try { if (env.VITE_API_BASE_URL) apiOrigin = new URL(env.VITE_API_BASE_URL).origin; } catch { /* ignore bad URL */ }
+  return {
   base: '/trustnest/',
-  plugins: [react()],
+  plugins: [react(), cspPlugin(apiOrigin)],
   build: {
     rollupOptions: {
       output: {
@@ -35,4 +60,5 @@ export default defineConfig({
       }
     }
   }
+};
 })

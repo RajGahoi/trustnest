@@ -243,7 +243,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
                       title={`View ${slideItem.projectName} Listings`}
                     >
                       {/* Developer Logo Badge (MagicBricks/99acres Red) */}
-                      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#D92228] text-white font-extrabold text-[11px] sm:text-xs tracking-wider uppercase shadow-xl mb-3">
+                      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#B86E00] text-white font-extrabold text-[11px] sm:text-xs tracking-wider uppercase shadow-xl mb-3">
                         <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
                         <span>{slideItem.developerLogoText}</span>
                       </div>
@@ -262,7 +262,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
                           {language === 'hi' ? 'शुरुआती कीमत' : 'STARTING PRICE AS'}
                         </p>
                         <p
-                          style={{ color: '#FBBF24' }}
+                          style={{ color: '#FBB52E' }}
                           className="text-2xl sm:text-3xl font-black drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] mt-0.5"
                         >
                           {slideItem.startingPrice}
@@ -280,8 +280,8 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
                       className="p-4 sm:p-5 rounded-2xl bg-black/45 border border-white/20 hover:border-orange-500 backdrop-blur-md w-full max-w-sm shadow-2xl transition-all cursor-pointer group/card"
                     >
                       <div className="flex items-center justify-center gap-2 mb-1.5">
-                        <Sparkles className="w-4 h-4 text-[#F59E0B]" />
-                        <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#F59E0B]">
+                        <Sparkles className="w-4 h-4 text-[#F79A00]" />
+                        <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#F79A00]">
                           Featured Master Launch
                         </span>
                       </div>
@@ -297,7 +297,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
                       </p>
 
                       <p className="text-xs text-gray-100 mt-2 flex items-center justify-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-[#E4222D] shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-[#B86E00] shrink-0" />
                         <span>{slideItem.locality}</span>
                       </p>
 
@@ -308,7 +308,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
                       </div>
 
                       <div className="mt-3 pt-1">
-                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#D92228] hover:bg-red-700 text-white font-extrabold text-xs shadow-md transition-all">
+                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#B86E00] hover:bg-red-700 text-white font-extrabold text-xs shadow-md transition-all">
                           <span>Explore Project & Price</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </span>
@@ -372,7 +372,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
               type="button"
               onClick={() => { setActiveTab('BUY'); setSelectedSubCategory('ALL'); }}
               className={`pb-2 whitespace-nowrap cursor-pointer transition-all border-b-[3px] ${activeTab === 'BUY'
-                ? 'border-[#D92228] text-gray-950 font-black'
+                ? 'border-[#B86E00] text-gray-950 font-black'
                 : 'border-transparent text-gray-600 hover:text-gray-900'
                 }`}
             >
@@ -384,7 +384,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
               type="button"
               onClick={() => { setActiveTab('RENT'); setSelectedSubCategory('ALL'); }}
               className={`pb-2 whitespace-nowrap cursor-pointer transition-all border-b-[3px] ${activeTab === 'RENT'
-                ? 'border-[#D92228] text-gray-950 font-black'
+                ? 'border-[#B86E00] text-gray-950 font-black'
                 : 'border-transparent text-gray-600 hover:text-gray-900'
                 }`}
             >
@@ -396,7 +396,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
               type="button"
               onClick={() => { setActiveTab('PG'); setSelectedSubCategory('ALL'); }}
               className={`pb-2 whitespace-nowrap cursor-pointer transition-all border-b-[3px] flex items-center gap-1 ${activeTab === 'PG'
-                ? 'border-[#D92228] text-gray-950 font-black'
+                ? 'border-[#B86E00] text-gray-950 font-black'
                 : 'border-transparent text-gray-600 hover:text-gray-900'
                 }`}
             >
@@ -411,12 +411,12 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
               type="button"
               onClick={() => { setActiveTab('NEW_LAUNCH'); setSelectedSubCategory('ALL'); }}
               className={`pb-2 whitespace-nowrap cursor-pointer transition-all border-b-[3px] flex items-center gap-1.5 ${activeTab === 'NEW_LAUNCH'
-                ? 'border-[#D92228] text-gray-950 font-black'
+                ? 'border-[#B86E00] text-gray-950 font-black'
                 : 'border-transparent text-gray-600 hover:text-gray-900'
                 }`}
             >
               <span>{language === 'hi' ? 'नई लॉन्च' : 'New Launch'}</span>
-              <span className="w-2 h-2 rounded-full bg-[#D92228] animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-[#B86E00] animate-pulse" />
             </button>
 
             {/* Commercial */}
@@ -424,7 +424,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
               type="button"
               onClick={() => { setActiveTab('COMMERCIAL'); setSelectedSubCategory('ALL'); }}
               className={`pb-2 whitespace-nowrap cursor-pointer transition-all border-b-[3px] ${activeTab === 'COMMERCIAL'
-                ? 'border-[#D92228] text-gray-950 font-black'
+                ? 'border-[#B86E00] text-gray-950 font-black'
                 : 'border-transparent text-gray-600 hover:text-gray-900'
                 }`}
             >
@@ -436,7 +436,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
               type="button"
               onClick={() => { setActiveTab('PLOTS'); setSelectedSubCategory('ALL'); }}
               className={`pb-2 whitespace-nowrap cursor-pointer transition-all border-b-[3px] ${activeTab === 'PLOTS'
-                ? 'border-[#D92228] text-gray-950 font-black'
+                ? 'border-[#B86E00] text-gray-950 font-black'
                 : 'border-transparent text-gray-600 hover:text-gray-900'
                 }`}
             >
@@ -448,7 +448,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
               type="button"
               onClick={() => { setActiveTab('PROJECTS'); setSelectedSubCategory('ALL'); }}
               className={`pb-2 whitespace-nowrap cursor-pointer transition-all border-b-[3px] ${activeTab === 'PROJECTS'
-                ? 'border-[#D92228] text-gray-950 font-black'
+                ? 'border-[#B86E00] text-gray-950 font-black'
                 : 'border-transparent text-gray-600 hover:text-gray-900'
                 }`}
             >
@@ -462,10 +462,10 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
             <button
               type="button"
               onClick={() => onNavigate('post')}
-              className="pb-2 whitespace-nowrap cursor-pointer transition-all flex items-center gap-1.5 text-gray-900 hover:text-[#D92228] ml-auto font-bold"
+              className="pb-2 whitespace-nowrap cursor-pointer transition-all flex items-center gap-1.5 text-gray-900 hover:text-[#8A5300] ml-auto font-bold"
             >
               <span>{language === 'hi' ? 'प्रॉपर्टी पोस्ट करें' : 'Post Property'}</span>
-              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#D92228] text-white tracking-wide shadow-xs">
+              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#B86E00] text-white tracking-wide shadow-xs">
                 FREE
               </span>
             </button>
@@ -479,7 +479,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
             {/* Subcategory Select (e.g. All Residential ∨) */}
             <div className="w-full md:w-auto relative shrink-0">
               <div className="flex items-center gap-2 px-3 py-2.5 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 transition-colors">
-                <Layers className="w-4 h-4 text-[#D92228] shrink-0" />
+                <Layers className="w-4 h-4 text-[#8A5300] shrink-0" />
                 <select
                   value={selectedSubCategory}
                   onChange={e => setSelectedSubCategory(e.target.value)}
@@ -496,7 +496,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
             </div>
 
             {/* Search Input Field with Rotating Placeholder */}
-            <div className="flex items-center gap-2.5 px-4 py-2.5 bg-white border border-gray-300 rounded-xl focus-within:ring-2 focus-within:ring-[#D92228] focus-within:border-[#D92228] w-full flex-1 transition-all shadow-xs">
+            <div className="flex items-center gap-2.5 px-4 py-2.5 bg-white border border-gray-300 rounded-xl focus-within:ring-2 focus-within:ring-[#B86E00] focus-within:border-[#B86E00] w-full flex-1 transition-all shadow-xs">
               <Search className="w-5 h-5 text-gray-400 shrink-0" />
               <input
                 type="text"
@@ -514,7 +514,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
                   type="button"
                   onClick={handleLocateMe}
                   title={language === 'hi' ? 'मेरी वर्तमान लोकेशन उपयोग करें (Locate Me)' : 'Locate Me / Near Me'}
-                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-red-50 hover:bg-red-100 text-[#D92228] border border-red-200/60 flex items-center justify-center transition-all cursor-pointer shadow-xs hover:scale-105 active:scale-95 shrink-0"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-red-50 hover:bg-red-100 text-[#8A5300] border border-red-200/60 flex items-center justify-center transition-all cursor-pointer shadow-xs hover:scale-105 active:scale-95 shrink-0"
                   aria-label="Locate Me"
                 >
                   <Crosshair className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" />
@@ -525,7 +525,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
                   type="button"
                   onClick={handleOpenVoiceSearch}
                   title={language === 'hi' ? 'बोलकर खोजें (Voice Search)' : 'Search by Voice'}
-                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-red-50 hover:bg-red-100 text-[#D92228] border border-red-200/60 flex items-center justify-center transition-all cursor-pointer shadow-xs hover:scale-105 active:scale-95 shrink-0 group"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-red-50 hover:bg-red-100 text-[#8A5300] border border-red-200/60 flex items-center justify-center transition-all cursor-pointer shadow-xs hover:scale-105 active:scale-95 shrink-0 group"
                   aria-label="Search by Voice"
                 >
                   <Mic className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2] group-hover:scale-110 transition-transform" />
@@ -536,7 +536,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
             {/* Signature MagicBricks & 99acres Red "Search" Button */}
             <button
               type="submit"
-              className="w-full md:w-auto px-7 sm:px-9 py-2.5 sm:py-3 bg-[#D92228] hover:bg-[#BF1E23] text-white font-extrabold text-sm sm:text-base rounded-xl shadow-lg shadow-red-600/30 hover:shadow-xl transition-all cursor-pointer flex items-center justify-center gap-2 shrink-0 active:scale-98"
+              className="w-full md:w-auto px-7 sm:px-9 py-2.5 sm:py-3 bg-[#B86E00] hover:bg-[#8A5300] text-white font-extrabold text-sm sm:text-base rounded-xl shadow-lg shadow-red-600/30 hover:shadow-xl transition-all cursor-pointer flex items-center justify-center gap-2 shrink-0 active:scale-98"
             >
               <span>{language === 'hi' ? 'सर्च करें' : 'Search'}</span>
               <ArrowRight className="w-4 h-4 stroke-[3]" />
@@ -569,7 +569,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
                   setSearchQuery(chip.q);
                   onSearch(chip.q);
                 }}
-                className="px-3 py-1 bg-gray-100 hover:bg-[#D92228] hover:text-white text-gray-800 rounded-full font-semibold transition-all cursor-pointer whitespace-nowrap text-xs border border-gray-200"
+                className="px-3 py-1 bg-gray-100 hover:bg-[#B86E00] hover:text-white text-gray-800 rounded-full font-semibold transition-all cursor-pointer whitespace-nowrap text-xs border border-gray-200"
               >
                 {chip.label}
               </button>

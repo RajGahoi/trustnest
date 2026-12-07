@@ -326,7 +326,7 @@ export const VoiceSearchModal: React.FC<VoiceSearchModalProps> = ({
                 setSpeechLang(prev => (prev === 'en-IN' ? 'hi-IN' : 'en-IN'));
                 setErrorMessage(null);
               }}
-              className="flex items-center gap-1.5 px-3 py-1 bg-gray-100 hover:bg-[#D92228] hover:text-white text-gray-900 rounded-full text-xs font-bold transition-all cursor-pointer border border-gray-200"
+              className="flex items-center gap-1.5 px-3 py-1 bg-gray-100 hover:bg-[#B86E00] hover:text-white text-gray-900 rounded-full text-xs font-bold transition-all cursor-pointer border border-gray-200"
               title="Toggle Recognition Language"
             >
               <Globe className="w-3.5 h-3.5" />
@@ -338,9 +338,9 @@ export const VoiceSearchModal: React.FC<VoiceSearchModalProps> = ({
               <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                 isAudioDetecting
                   ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                  : 'bg-red-50 text-[#D92228] border border-red-200'
+                  : 'bg-red-50 text-[#8A5300] border border-red-200'
               }`}>
-                <Radio className={`w-3 h-3 ${isAudioDetecting ? 'animate-pulse text-emerald-600' : 'text-[#D92228]'}`} />
+                <Radio className={`w-3 h-3 ${isAudioDetecting ? 'animate-pulse text-emerald-600' : 'text-[#8A5300]'}`} />
                 <span>{isAudioDetecting ? (language === 'hi' ? 'आवाज़ आ रही है' : 'Voice Heard') : (language === 'hi' ? 'माइक चालू' : 'Mic Live')}</span>
               </span>
             )}
@@ -377,8 +377,8 @@ export const VoiceSearchModal: React.FC<VoiceSearchModalProps> = ({
           {/* Outer Ripple Rings when Listening */}
           {isListening && (
             <>
-              <span className="absolute w-28 h-28 rounded-full bg-[#D92228]/15 animate-ping pointer-events-none" />
-              <span className="absolute w-24 h-24 rounded-full bg-[#D92228]/25 animate-pulse pointer-events-none" />
+              <span className="absolute w-28 h-28 rounded-full bg-[#B86E00]/15 animate-ping pointer-events-none" />
+              <span className="absolute w-24 h-24 rounded-full bg-[#B86E00]/25 animate-pulse pointer-events-none" />
             </>
           )}
 
@@ -396,7 +396,7 @@ export const VoiceSearchModal: React.FC<VoiceSearchModalProps> = ({
               isSearching
                 ? 'bg-emerald-600 text-white scale-105 shadow-emerald-500/40'
                 : isListening
-                ? 'bg-[#D92228] text-white hover:bg-[#BF1E23] scale-110 shadow-red-600/50 ring-4 ring-red-200'
+                ? 'bg-[#B86E00] text-white hover:bg-[#8A5300] scale-110 shadow-red-600/50 ring-4 ring-red-200'
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border-2 border-gray-300'
             }`}
             aria-label={isListening ? 'Stop Listening' : 'Start Listening'}
@@ -419,7 +419,7 @@ export const VoiceSearchModal: React.FC<VoiceSearchModalProps> = ({
                 className={`w-1.5 rounded-full transition-all duration-75 ${
                   isListening
                     ? isAudioDetecting
-                      ? 'bg-[#D92228]'
+                      ? 'bg-[#B86E00]'
                       : 'bg-orange-500'
                     : 'bg-gray-300'
                 }`}
@@ -439,9 +439,9 @@ export const VoiceSearchModal: React.FC<VoiceSearchModalProps> = ({
 
         {/* Live Speech Transcript / Interim Text Display / Editable Input */}
         <form onSubmit={handleManualSubmit} className="mt-2">
-          <div className="min-h-[56px] px-3.5 py-2.5 bg-gray-50 rounded-2xl border border-gray-200 flex items-center justify-between gap-2 shadow-inner focus-within:border-[#D92228] focus-within:ring-2 focus-within:ring-red-100 transition-all">
+          <div className="min-h-[56px] px-3.5 py-2.5 bg-gray-50 rounded-2xl border border-gray-200 flex items-center justify-between gap-2 shadow-inner focus-within:border-[#B86E00] focus-within:ring-2 focus-within:ring-red-100 transition-all">
             <div className="flex-1 flex items-center gap-2 text-left">
-              <Volume2 className={`w-4 h-4 shrink-0 ${isListening ? 'text-[#D92228] animate-pulse' : 'text-gray-400'}`} />
+              <Volume2 className={`w-4 h-4 shrink-0 ${isListening ? 'text-[#8A5300] animate-pulse' : 'text-gray-400'}`} />
               <input
                 ref={queryInputRef}
                 type="text"
@@ -510,9 +510,9 @@ export const VoiceSearchModal: React.FC<VoiceSearchModalProps> = ({
                 key={idx}
                 type="button"
                 onClick={() => handleSelectQuery(q)}
-                className="px-3 py-1.5 bg-gray-100 hover:bg-[#D92228] hover:text-white text-gray-900 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 border border-gray-200 shadow-xs group"
+                className="px-3 py-1.5 bg-gray-100 hover:bg-[#B86E00] hover:text-white text-gray-900 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 border border-gray-200 shadow-xs group"
               >
-                <Mic className="w-3 h-3 text-[#D92228] group-hover:text-white shrink-0" />
+                <Mic className="w-3 h-3 text-[#8A5300] group-hover:text-white shrink-0" />
                 <span className="truncate max-w-[200px] sm:max-w-none">{q}</span>
               </button>
             ))}
@@ -533,7 +533,7 @@ export const VoiceSearchModal: React.FC<VoiceSearchModalProps> = ({
             type="button"
             onClick={() => handleFinalSearch(currentDisplayQuery || popularVoiceQueries[0])}
             disabled={!currentDisplayQuery && !isSpeechSupported}
-            className="flex-1 py-2.5 bg-[#D92228] hover:bg-[#BF1E23] disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
+            className="flex-1 py-2.5 bg-[#B86E00] hover:bg-[#8A5300] disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Search className="w-4 h-4" />
             <span>

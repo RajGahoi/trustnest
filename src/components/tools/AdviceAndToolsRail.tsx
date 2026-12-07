@@ -235,7 +235,7 @@ export const AdviceAndToolsRail: React.FC<AdviceAndToolsRailProps> = ({ onNaviga
                   setActiveModal(tool.modalType);
                 }
               }}
-              className="min-w-[260px] sm:min-w-[280px] lg:min-w-[290px] max-w-[310px] bg-white rounded-2xl border border-gray-200/90 shadow-xs hover:shadow-lg hover:border-[#D92228]/40 transition-all duration-300 p-5 flex flex-col justify-between cursor-pointer group shrink-0 text-left"
+              className="min-w-[260px] sm:min-w-[280px] lg:min-w-[290px] max-w-[310px] bg-white rounded-2xl border border-gray-200/90 shadow-xs hover:shadow-lg hover:border-[#B86E00]/40 transition-all duration-300 p-5 flex flex-col justify-between cursor-pointer group shrink-0 text-left"
             >
               <div>
                 {/* Header Row with Icon and Badge */}
@@ -263,7 +263,7 @@ export const AdviceAndToolsRail: React.FC<AdviceAndToolsRailProps> = ({ onNaviga
 
               {/* Action Link (View now →) */}
               <div className="pt-5 mt-3 border-t border-gray-100">
-                <span className="inline-flex items-center gap-1 font-bold text-xs sm:text-sm text-[#D92228] group-hover:text-red-700 group-hover:translate-x-1 transition-all">
+                <span className="inline-flex items-center gap-1 font-bold text-xs sm:text-sm text-[#8A5300] group-hover:text-red-700 group-hover:translate-x-1 transition-all">
                   <span>{t('viewNow') || 'View now →'}</span>
                 </span>
               </div>
@@ -302,7 +302,7 @@ export const AdviceAndToolsRail: React.FC<AdviceAndToolsRailProps> = ({ onNaviga
               <div>
                 <div className="flex justify-between items-center text-sm font-bold text-navy-900 mb-1.5">
                   <span>Loan Amount</span>
-                  <span className="text-base font-extrabold text-[#D92228] font-mono">
+                  <span className="text-base font-extrabold text-[#8A5300] font-mono">
                     {formatINR(loanAmount)}
                   </span>
                 </div>
@@ -313,7 +313,7 @@ export const AdviceAndToolsRail: React.FC<AdviceAndToolsRailProps> = ({ onNaviga
                   step={100000}
                   value={loanAmount}
                   onChange={e => setLoanAmount(Number(e.target.value))}
-                  className="w-full accent-[#D92228] cursor-pointer"
+                  className="w-full accent-[#B86E00] cursor-pointer"
                 />
                 <div className="flex justify-between text-[11px] text-gray-400 mt-1">
                   <span>₹5 Lakhs</span>
@@ -336,7 +336,7 @@ export const AdviceAndToolsRail: React.FC<AdviceAndToolsRailProps> = ({ onNaviga
                   step={0.05}
                   value={interestRate}
                   onChange={e => setInterestRate(Number(e.target.value))}
-                  className="w-full accent-[#D92228] cursor-pointer"
+                  className="w-full accent-[#B86E00] cursor-pointer"
                 />
                 <div className="flex justify-between text-[11px] text-gray-400 mt-1">
                   <span>6.5% (Lowest Bank Offer)</span>
@@ -359,7 +359,7 @@ export const AdviceAndToolsRail: React.FC<AdviceAndToolsRailProps> = ({ onNaviga
                   step={1}
                   value={tenureYears}
                   onChange={e => setTenureYears(Number(e.target.value))}
-                  className="w-full accent-[#D92228] cursor-pointer"
+                  className="w-full accent-[#B86E00] cursor-pointer"
                 />
                 <div className="flex justify-between text-[11px] text-gray-400 mt-1">
                   <span>1 Year</span>
@@ -373,7 +373,7 @@ export const AdviceAndToolsRail: React.FC<AdviceAndToolsRailProps> = ({ onNaviga
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
                 <div className="p-3 bg-white rounded-xl shadow-xs border border-red-100">
                   <p className="text-[11px] font-bold text-gray-500 uppercase">Monthly EMI</p>
-                  <p className="text-xl sm:text-2xl font-black text-[#D92228] font-mono mt-1">
+                  <p className="text-xl sm:text-2xl font-black text-[#8A5300] font-mono mt-1">
                     {formatINR(calculatedEmi)}
                   </p>
                 </div>
@@ -394,7 +394,7 @@ export const AdviceAndToolsRail: React.FC<AdviceAndToolsRailProps> = ({ onNaviga
               <button
                 type="button"
                 onClick={() => setActiveModal('loan')}
-                className="w-full mt-4 py-3 bg-[#D92228] hover:bg-red-700 text-white rounded-xl font-extrabold text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="w-full mt-4 py-3 bg-[#B86E00] hover:bg-red-700 text-white rounded-xl font-extrabold text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
               >
                 <span>Check Bank Eligibility for {formatINR(calculatedEmi)}/mo</span>
                 <ArrowRight className="w-4 h-4" />
@@ -440,7 +440,7 @@ export const AdviceAndToolsRail: React.FC<AdviceAndToolsRailProps> = ({ onNaviga
               ].map(bank => (
                 <div
                   key={bank.name}
-                  className="p-4 rounded-2xl bg-gray-50 hover:bg-white border border-gray-200 hover:border-[#D92228] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs hover:shadow-md"
+                  className="p-4 rounded-2xl bg-gray-50 hover:bg-white border border-gray-200 hover:border-[#B86E00] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs hover:shadow-md"
                 >
                   <div>
                     <div className="flex items-center gap-2">
@@ -450,7 +450,7 @@ export const AdviceAndToolsRail: React.FC<AdviceAndToolsRailProps> = ({ onNaviga
                       </span>
                     </div>
                     <div className="flex items-center gap-4 text-xs text-gray-600 mt-1">
-                      <span>Rate: <strong className="text-[#D92228]">{bank.rate}</strong></span>
+                      <span>Rate: <strong className="text-[#8A5300]">{bank.rate}</strong></span>
                       <span>•</span>
                       <span>Processing: {bank.fee}</span>
                       <span className="hidden sm:inline">•</span>
@@ -464,7 +464,7 @@ export const AdviceAndToolsRail: React.FC<AdviceAndToolsRailProps> = ({ onNaviga
                       alert(`Loan application initiated for ${bank.name}! Our dedicated loan executive will assist with instant sanction.`);
                       setActiveModal(null);
                     }}
-                    className="px-4 py-2 bg-[#D92228] hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer self-start sm:self-auto"
+                    className="px-4 py-2 bg-[#B86E00] hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer self-start sm:self-auto"
                   >
                     Apply Now
                   </button>

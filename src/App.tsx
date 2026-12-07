@@ -20,11 +20,13 @@ const EmiCalculatorPage = lazy(() => import('./app/emi-calculator/page').then(m 
 const InteriorsPage = lazy(() => import('./app/interiors/page').then(m => ({ default: m.InteriorsPage })));
 const RatesAndTrendsPage = lazy(() => import('./app/rates-trends/page').then(m => ({ default: m.RatesAndTrendsPage })));
 const ValuationPage = lazy(() => import('./app/valuation/page').then(m => ({ default: m.ValuationPage })));
+const CmsPage = lazy(() => import('./app/page-cms/page').then(m => ({ default: m.CmsPage })));
 const PrivacyPage = lazy(() => import('./app/privacy/page').then(m => ({ default: m.PrivacyPage })));
 const TermsPage = lazy(() => import('./app/terms/page').then(m => ({ default: m.TermsPage })));
 const SecurityPage = lazy(() => import('./app/security/page').then(m => ({ default: m.SecurityPage })));
 
 import { SearchBarExpandable } from './components/search/SearchBarExpandable';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { Toast } from './components/ui/Toast';
 import type { ToastMessage } from './components/ui/Toast';
 import type { Listing } from './types';
@@ -97,6 +99,12 @@ export function App() {
     }
 
     if (rawHash.startsWith('valuation') || rawHash.startsWith('property-valuation')) {
+      setCurrentRoute(rawHash);
+      setActiveListing(null);
+      return;
+    }
+
+    if (rawHash.startsWith('page/')) {
       setCurrentRoute(rawHash);
       setActiveListing(null);
       return;
@@ -282,6 +290,10 @@ export function App() {
       return <TermsPage onNavigate={handleNavigate} />;
     }
 
+    if (currentRoute.startsWith('page/')) {
+      return <CmsPage slug={currentRoute.slice(5).split('?')[0]} />;
+    }
+
     if (currentRoute === 'security') {
       return <SecurityPage onNavigate={handleNavigate} />;
     }
@@ -340,7 +352,7 @@ export function App() {
               <p className="text-xs font-semibold text-navy-800">Verifying secure environment...</p>
             </div>
           }>
-            {renderContent()}
+            <ErrorBoundary resetKey={currentRoute}>{renderContent()}</ErrorBoundary>
           </Suspense>
         </PageTransition>
       </main>

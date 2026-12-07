@@ -29,7 +29,7 @@ const BANK_PARTNERS: BankPartner[] = [
     rate: 'Starts at 7.20%',
     processingFee: 'Nil for festive season',
     maxTenure: '30 Years',
-    accentColor: '#F26522',
+    accentColor: '#F79A00',
     badge: 'Popular'
   },
   {
@@ -47,7 +47,7 @@ const BANK_PARTNERS: BankPartner[] = [
     rate: 'Starts at 7.35%',
     processingFee: '0.25% to 0.50%',
     maxTenure: '30 Years',
-    accentColor: '#A41D22',
+    accentColor: '#8A5300',
     badge: 'Instant Sanction'
   },
   {
@@ -122,12 +122,12 @@ export const HomeLoansBanner: React.FC<HomeLoansBannerProps> = ({ onNavigate }) 
         <div className="flex-1 text-left space-y-4 max-w-2xl">
           {/* Logo with Rupee Symbol in O (Exact magicLoans style) */}
           <div className="flex items-center gap-1.5 leading-none">
-            <span className="font-display text-2xl sm:text-3xl font-black text-[#D92228] tracking-tight">
+            <span className="font-display text-2xl sm:text-3xl font-black text-[#8A5300] tracking-tight">
               magic
             </span>
-            <div className="flex items-center text-[#D92228] font-display text-2xl sm:text-3xl font-black">
+            <div className="flex items-center text-[#8A5300] font-display text-2xl sm:text-3xl font-black">
               <span>L</span>
-              <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#D92228] text-white text-[11px] sm:text-xs flex items-center justify-center font-bold mx-0.5">
+              <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#B86E00] text-white text-[11px] sm:text-xs flex items-center justify-center font-bold mx-0.5">
                 ₹
               </span>
               <span>ans</span>
@@ -171,7 +171,7 @@ export const HomeLoansBanner: React.FC<HomeLoansBannerProps> = ({ onNavigate }) 
                     if (onNavigate) onNavigate(`loans?bank=${bank.id}`);
                     else setCalculatorModalOpen(true);
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-white border border-gray-200 shadow-xs hover:shadow-md hover:border-[#D92228] transition-all cursor-pointer flex flex-col items-center justify-center min-w-[125px] sm:min-w-[140px] shrink-0 text-center"
+                  className="px-3.5 py-2 rounded-xl bg-white border border-gray-200 shadow-xs hover:shadow-md hover:border-[#B86E00] transition-all cursor-pointer flex flex-col items-center justify-center min-w-[125px] sm:min-w-[140px] shrink-0 text-center"
                 >
                   <p className="font-black text-xs text-navy-950 line-clamp-1" style={{ color: bank.accentColor }}>
                     {bank.name}
@@ -193,7 +193,7 @@ export const HomeLoansBanner: React.FC<HomeLoansBannerProps> = ({ onNavigate }) 
                 if (onNavigate) onNavigate('loans');
                 else setCalculatorModalOpen(true);
               }}
-              className="text-xs sm:text-sm font-extrabold text-[#D92228] hover:text-red-700 flex items-center gap-1 cursor-pointer transition-colors"
+              className="text-xs sm:text-sm font-extrabold text-[#8A5300] hover:text-red-700 flex items-center gap-1 cursor-pointer transition-colors"
             >
               <span>{t('exploreBankOffers')}</span>
               <ArrowRight className="w-4 h-4" />
@@ -207,7 +207,7 @@ export const HomeLoansBanner: React.FC<HomeLoansBannerProps> = ({ onNavigate }) 
                 if (onNavigate) onNavigate('loans?tab=eligibility');
                 else setCalculatorModalOpen(true);
               }}
-              className="px-6 py-2.5 sm:px-8 sm:py-3 rounded-full bg-[#D92228] hover:bg-[#B7181D] text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98 inline-flex items-center justify-center"
+              className="px-6 py-2.5 sm:px-8 sm:py-3 rounded-full bg-[#B86E00] hover:bg-[#8A5300] text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98 inline-flex items-center justify-center"
             >
               {t('checkEligibility')}
             </a>
@@ -236,7 +236,7 @@ export const HomeLoansBanner: React.FC<HomeLoansBannerProps> = ({ onNavigate }) 
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-gray-200 mb-6">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-red-50 flex items-center justify-center text-[#D92228]">
+                <div className="w-10 h-10 rounded-2xl bg-red-50 flex items-center justify-center text-[#8A5300]">
                   <Calculator className="w-6 h-6 stroke-[2.2]" />
                 </div>
                 <div>
@@ -256,7 +256,7 @@ export const HomeLoansBanner: React.FC<HomeLoansBannerProps> = ({ onNavigate }) 
                     setCalculatorModalOpen(false);
                     if (onNavigate) onNavigate('loans');
                   }}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 text-[#D92228] hover:bg-red-100 text-xs font-bold transition-colors cursor-pointer"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 text-[#8A5300] hover:bg-red-100 text-xs font-bold transition-colors cursor-pointer"
                 >
                   <span>Open Full Comparison Page</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -300,7 +300,7 @@ export const HomeLoansBanner: React.FC<HomeLoansBannerProps> = ({ onNavigate }) 
                     step="100000"
                     value={loanAmount}
                     onChange={(e) => setLoanAmount(Number(e.target.value))}
-                    className="w-full accent-[#D92228] cursor-pointer h-2 bg-gray-200 rounded-lg"
+                    className="w-full accent-[#B86E00] cursor-pointer h-2 bg-gray-200 rounded-lg"
                   />
                   <div className="flex justify-between text-[10px] text-gray-400 font-mono">
                     <span>₹5 Lacs</span>
@@ -324,7 +324,7 @@ export const HomeLoansBanner: React.FC<HomeLoansBannerProps> = ({ onNavigate }) 
                     step="0.05"
                     value={interestRate}
                     onChange={(e) => setInterestRate(Number(e.target.value))}
-                    className="w-full accent-[#D92228] cursor-pointer h-2 bg-gray-200 rounded-lg"
+                    className="w-full accent-[#B86E00] cursor-pointer h-2 bg-gray-200 rounded-lg"
                   />
                   <div className="flex justify-between text-[10px] text-gray-400 font-mono">
                     <span>6.9%</span>
@@ -348,7 +348,7 @@ export const HomeLoansBanner: React.FC<HomeLoansBannerProps> = ({ onNavigate }) 
                     step="1"
                     value={tenureYears}
                     onChange={(e) => setTenureYears(Number(e.target.value))}
-                    className="w-full accent-[#D92228] cursor-pointer h-2 bg-gray-200 rounded-lg"
+                    className="w-full accent-[#B86E00] cursor-pointer h-2 bg-gray-200 rounded-lg"
                   />
                   <div className="flex justify-between text-[10px] text-gray-400 font-mono">
                     <span>5 Years</span>
@@ -370,11 +370,11 @@ export const HomeLoansBanner: React.FC<HomeLoansBannerProps> = ({ onNavigate }) 
                           <p className="text-[10px] text-gray-500">Fee: {b.processingFee}</p>
                         </div>
                         <div className="text-right flex items-center gap-3">
-                          <span className="font-mono font-black text-[#D92228]">{b.rate}</span>
+                          <span className="font-mono font-black text-[#8A5300]">{b.rate}</span>
                           <button
                             type="button"
                             onClick={() => handleApply(b.name)}
-                            className="px-3 py-1 bg-[#D92228] hover:bg-red-700 text-white font-extrabold text-[11px] rounded-lg cursor-pointer transition-all"
+                            className="px-3 py-1 bg-[#B86E00] hover:bg-red-700 text-white font-extrabold text-[11px] rounded-lg cursor-pointer transition-all"
                           >
                             Apply
                           </button>
@@ -453,7 +453,7 @@ export const HomeLoansBanner: React.FC<HomeLoansBannerProps> = ({ onNavigate }) 
                 <button
                   type="button"
                   onClick={() => handleApply('Preferred Bank Network')}
-                  className="w-full py-3 bg-[#D92228] hover:bg-red-700 text-white font-black text-sm rounded-xl shadow-lg transition-all cursor-pointer text-center"
+                  className="w-full py-3 bg-[#B86E00] hover:bg-red-700 text-white font-black text-sm rounded-xl shadow-lg transition-all cursor-pointer text-center"
                 >
                   Apply with 0% Processing Fee
                 </button>

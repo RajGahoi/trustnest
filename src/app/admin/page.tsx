@@ -2,10 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { ShieldCheck, Activity, Database, Server, RefreshCw, AlertTriangle, MessageSquare, Download, Check, X, DollarSign } from 'lucide-react';
 import { store } from '../../mock/store';
 import { api } from '../../services/api';
+import { PagesPanel } from '../../components/admin/PagesPanel';
+import { UsersPanel } from '../../components/admin/UsersPanel';
+import { BadgeReviewPanel } from '../../components/admin/BadgeReviewPanel';
 import type { AuditLog, SupportTicket, AbuseReport } from '../../types';
 
 export const AdminPortalPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'moderation' | 'risk' | 'tickets' | 'telemetry' | 'audit' | 'system'>('moderation');
+  const [activeTab, setActiveTab] = useState<'moderation' | 'badges' | 'users' | 'pages' | 'risk' | 'tickets' | 'telemetry' | 'audit' | 'system'>('moderation');
   const [listings, setListings] = useState<any[]>(store.getAllListings());
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(store.getAuditLogs());
   const [tickets, setTickets] = useState<SupportTicket[]>(store.getSupportTickets());
@@ -143,6 +146,9 @@ export const AdminPortalPage: React.FC = () => {
       <div className="flex items-center gap-2 border-b border-navy-900/10 overflow-x-auto pb-2 text-xs font-extrabold">
         {[
           { id: 'moderation', label: `Moderation Queue (${listings.length})` },
+          { id: 'badges', label: 'Verification Badges' },
+          { id: 'users', label: 'Users' },
+          { id: 'pages', label: 'Pages' },
           { id: 'risk', label: `Fraud & Abuse Reports (${abuseReports.length})` },
           { id: 'tickets', label: `Support Tickets (${tickets.length})` },
           { id: 'telemetry', label: 'Business Intelligence & Revenue' },
@@ -164,6 +170,10 @@ export const AdminPortalPage: React.FC = () => {
       </div>
 
       {/* MODERATION QUEUE TAB */}
+      {activeTab === 'badges' && <BadgeReviewPanel />}
+      {activeTab === 'users' && <UsersPanel />}
+      {activeTab === 'pages' && <PagesPanel />}
+
       {activeTab === 'moderation' && (
         <div className="space-y-6">
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-navy-900/10 shadow-trust space-y-4">

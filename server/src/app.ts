@@ -9,6 +9,10 @@ import { categoryRouter } from './routes/category.routes.js';
 import { leadRouter } from './routes/lead.routes.js';
 import { messageRouter } from './routes/message.routes.js';
 import { adminRouter } from './routes/admin.routes.js';
+import { pagesRouter } from './routes/pages.routes.js';
+import { seoRouter } from './routes/seo.routes.js';
+import { savedSearchRouter } from './routes/savedSearch.routes.js';
+import { subscriptionRouter } from './routes/subscription.routes.js';
 import { documentRouter } from './routes/document.routes.js';
 import { notFoundHandler, errorHandler } from './middlewares/error.js';
 import { getDatabaseInfo } from './db/connection.js';
@@ -19,7 +23,8 @@ export const app = express();
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
-    contentSecurityPolicy: false // Handled in deployment / vite proxy
+    // The API only returns JSON and uploaded images, so nothing on its responses may load or frame anything.
+    contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } }
   })
 );
 
@@ -65,6 +70,10 @@ app.use('/api/v1/leads', leadRouter);
 app.use('/api/v1/messages', messageRouter);
 app.use('/api/v1/admin', adminRouter);
 app.use('/api/v1/documents', documentRouter);
+app.use('/api/v1/subscriptions', subscriptionRouter);
+app.use('/api/v1/saved-searches', savedSearchRouter);
+app.use('/api/v1/pages', pagesRouter);
+app.use('/seo', seoRouter);
 
 // 404 & Centralized Error Handler
 app.use(notFoundHandler);

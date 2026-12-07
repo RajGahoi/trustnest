@@ -49,12 +49,6 @@
   <body class="bg-cream-100 text-navy-900 font-sans antialiased selection:bg-orange-500 selection:text-white min-h-screen">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW registration failed:', err));
-        });
-      }
-    </script>
+    <script src="./register-sw.js"></script>
   </body>
 </html>

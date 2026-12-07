@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { randomUUID } from 'node:crypto';
 import { getDatabase } from '../db/connection.js';
 import { config } from '../config/index.js';
 import { AppError } from '../middlewares/error.js';
@@ -15,14 +16,39 @@ export interface UserDTO {
   created_at: string;
 }
 
+export interface SessionMeta { userAgent?: string; ip?: string }
+
 export class AuthService {
+  /** Creates a server-side session row and returns a JWT bound to it, so logout/revoke really invalidate the token. */
+  private static issueSession(user: UserDTO, meta: SessionMeta = {}): string {
+    const sid = `sess-${randomUUID()}`;
+    const token = jwt.sign(
+      { id: user.id, email: user.email, role: user.role, sid },
+      config.jwtSecret,
+      { expiresIn: config.jwtExpiresIn as any }
+    );
+    getDatabase().prepare(`
+      INSERT INTO sessions (id, user_id, token_hash, expires_at, user_agent, ip_address, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      sid,
+      user.id,
+      token.slice(-16),
+      new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+      (meta.userAgent || '').slice(0, 200) || null,
+      (meta.ip || '').slice(0, 64) || null,
+      new Date().toISOString()
+    );
+    return token;
+  }
+
   public static async register(data: {
     email: string;
     password: string;
     name: string;
     phone: string;
     role?: string;
-  }): Promise<{ user: UserDTO; token: string }> {
+  }, meta: SessionMeta = {}): Promise<{ user: UserDTO; token: string }> {
     const db = getDatabase();
 
     const normalizedEmail = data.email.trim().toLowerCase();
@@ -72,23 +98,7 @@ export class AuthService {
       created_at: now
     };
 
-    const token = jwt.sign(
-      { id: user.id, email: user.email, role: user.role },
-      config.jwtSecret,
-      { expiresIn: config.jwtExpiresIn as any }
-    );
-
-    // Record session
-    db.prepare(`
-      INSERT INTO sessions (id, user_id, token_hash, expires_at, created_at)
-      VALUES (?, ?, ?, ?, ?)
-    `).run(
-      `sess-${Date.now()}`,
-      user.id,
-      token.slice(-16),
-      new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-      now
-    );
+    const token = AuthService.issueSession(user, meta);
 
     return { user, token };
   }
@@ -96,7 +106,7 @@ export class AuthService {
   public static async login(credentials: {
     email: string;
     password: string;
-  }): Promise<{ user: UserDTO; token: string }> {
+  }, meta: SessionMeta = {}): Promise<{ user: UserDTO; token: string }> {
     const db = getDatabase();
     const normalizedEmail = credentials.email.trim().toLowerCase();
 
@@ -125,23 +135,7 @@ export class AuthService {
       created_at: userRow.created_at
     };
 
-    const token = jwt.sign(
-      { id: user.id, email: user.email, role: user.role },
-      config.jwtSecret,
-      { expiresIn: config.jwtExpiresIn as any }
-    );
-
-    const now = new Date().toISOString();
-    db.prepare(`
-      INSERT INTO sessions (id, user_id, token_hash, expires_at, created_at)
-      VALUES (?, ?, ?, ?, ?)
-    `).run(
-      `sess-${Date.now()}`,
-      user.id,
-      token.slice(-16),
-      new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-      now
-    );
+    const token = AuthService.issueSession(user, meta);
 
     return { user, token };
   }
@@ -169,6 +163,10 @@ export class AuthService {
       ORDER BY created_at DESC
       LIMIT 10
     `).all(userId);
+  }
+
+  public static revokeCurrent(sessionId: string): void {
+    getDatabase().prepare('UPDATE sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL').run(new Date().toISOString(), sessionId);
   }
 
   public static revokeSession(sessionId: string, userId: string): boolean {

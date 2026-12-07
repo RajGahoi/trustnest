@@ -1,5 +1,6 @@
 import { getDatabase } from '../db/connection.js';
 import { evaluateTrustScore } from './trust.service.js';
+import { SubscriptionService } from './subscription.service.js';
 import { AppError } from '../middlewares/error.js';
 
 export interface ListingFilterParams {
@@ -183,7 +184,7 @@ export class ListingService {
       pincode: '201309',
       lat: 28.6273,
       lng: 77.3725,
-      verifiedCoords: true
+      verifiedCoords: false
     };
 
     const images = Array.isArray(draft.images) && draft.images.length > 0 ? draft.images : [
@@ -191,12 +192,12 @@ export class ListingService {
     ];
 
     const documents = Array.isArray(draft.documents) && draft.documents.length > 0 ? draft.documents : [
-      { id: `doc-${Date.now()}`, name: 'Government ID & Proof of Ownership', type: 'AADHAAR_PAN', status: 'VERIFIED', uploadedAt: now.split('T')[0] }
+      { id: `doc-${Date.now()}`, name: 'Government ID & Proof of Ownership', type: 'AADHAAR_PAN', status: 'PENDING', uploadedAt: now.split('T')[0] }
     ];
 
     // Compute server-authoritative Trust Score and fraud signals
     const trustResult = evaluateTrustScore({
-      sellerVerified: user.role !== 'GUEST',
+      sellerVerified: false, // set only by an admin approving the OWNER badge
       sellerType: draft.sellerType || 'OWNER',
       documents,
       location,
@@ -247,8 +248,8 @@ export class ListingService {
         user.email,
         draft.sellerType || 'OWNER',
         draft.sellerAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
-        5.0,
-        1,
+        0, // no ratings yet
+        0, // not verified until an admin approves the OWNER badge
         'PUBLISHED',
         1,
         0,
@@ -415,14 +416,20 @@ export class ListingService {
 
     const now = new Date();
     const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+    const allowance = SubscriptionService.revealAllowance(buyer.id);
+    const already = db.prepare('SELECT id FROM contact_reveals WHERE buyer_id = ? AND listing_id = ? AND created_at >= ?').get(buyer.id, listingId, monthStart);
+    if (already) {
+      const used = db.prepare('SELECT COUNT(*) AS count FROM contact_reveals WHERE buyer_id = ? AND created_at >= ?').get(buyer.id, monthStart) as { count: number };
+      return { sellerPhone: listing.seller_phone, sellerEmail: listing.seller_email, revealsRemaining: Math.max(0, allowance - Number(used.count)) };
+    }
     const revealId = `reveal-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
     const inserted = db.prepare(`
       INSERT INTO contact_reveals (id, listing_id, buyer_id, created_at)
       SELECT ?, ?, ?, ?
-      WHERE (SELECT COUNT(*) FROM contact_reveals WHERE buyer_id = ? AND created_at >= ?) < 3
+      WHERE (SELECT COUNT(*) FROM contact_reveals WHERE buyer_id = ? AND created_at >= ?) < ?
       RETURNING id
-    `).get(revealId, listingId, buyer.id, now.toISOString(), buyer.id, monthStart);
-    if (!inserted) throw new AppError('Your 3 free monthly contact reveals are used. Subscription checkout is not available yet.', 402, 'CONTACT_REVEAL_LIMIT');
+    `).get(revealId, listingId, buyer.id, now.toISOString(), buyer.id, monthStart, allowance);
+    if (!inserted) throw new AppError('Your free monthly contact reveals are used. Upgrade your plan to reveal more numbers.', 402, 'CONTACT_REVEAL_LIMIT');
 
     const leadId = `lead-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     db.prepare(`
@@ -431,7 +438,7 @@ export class ListingService {
     `).run(leadId, listingId, listing.title, buyer.id, buyer.name, buyer.phone, buyer.email, 'Requested verified seller contact details.', now.toISOString());
     db.prepare('UPDATE listings SET leads_count = leads_count + 1 WHERE id = ?').run(listingId);
     const remaining = db.prepare('SELECT COUNT(*) AS count FROM contact_reveals WHERE buyer_id = ? AND created_at >= ?').get(buyer.id, monthStart) as { count: number };
-    return { sellerPhone: listing.seller_phone, sellerEmail: listing.seller_email, revealsRemaining: Math.max(0, 3 - Number(remaining.count)) };
+    return { sellerPhone: listing.seller_phone, sellerEmail: listing.seller_email, revealsRemaining: Math.max(0, allowance - Number(remaining.count)) };
   }
 
   public static getCitiesWithCounts(): Array<{ city: string; count: number }> {
@@ -443,6 +450,13 @@ export class ListingService {
       GROUP BY city
       ORDER BY count DESC
     `).all() as Array<{ city: string; count: number }>;
+  }
+
+  /** Badges shown to the public: only those an admin approved. */
+  public static getApprovedBadges(listingId: string): { rera: boolean; owner: boolean; zeroBrokerage: boolean } {
+    const rows = getDatabase().prepare("SELECT badge FROM listing_badges WHERE listing_id = ? AND status = 'APPROVED'").all(listingId) as { badge: string }[];
+    const has = (b: string) => rows.some(r => r.badge === b);
+    return { rera: has('RERA'), owner: has('OWNER'), zeroBrokerage: has('ZERO_BROKERAGE') };
   }
 
   private static hydrateListing(row: any) {
@@ -497,6 +511,7 @@ export class ListingService {
       sellerAvatar: row.seller_avatar,
       sellerRating: row.seller_rating,
       sellerVerified: Boolean(row.seller_verified),
+      badges: ListingService.getApprovedBadges(row.id),
       trustScore: {
         overallScore: row.trust_overall_score || 85,
         tier: row.trust_tier || 'SILVER',

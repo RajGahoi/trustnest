@@ -361,7 +361,7 @@ export const RealApartmentWalkthroughViewer: React.FC = () => {
                   }}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                     selectedRoomIndex === idx
-                      ? 'bg-[#D92228] text-white shadow-sm ring-1 ring-white/30'
+                      ? 'bg-[#B86E00] text-white shadow-sm ring-1 ring-white/30'
                       : 'bg-white/10 hover:bg-white/20 text-gray-200'
                   }`}
                 >
@@ -450,7 +450,7 @@ export const RealApartmentWalkthroughViewer: React.FC = () => {
                   onClick={() => setActiveHotspot(activeHotspot === i ? null : i)}
                   className="relative group cursor-pointer"
                 >
-                  <span className="w-7 h-7 rounded-full bg-[#D92228] text-white font-black text-xs flex items-center justify-center shadow-lg border-2 border-white ring-4 ring-red-500/30 hover:scale-125 transition-transform">
+                  <span className="w-7 h-7 rounded-full bg-[#B86E00] text-white font-black text-xs flex items-center justify-center shadow-lg border-2 border-white ring-4 ring-red-500/30 hover:scale-125 transition-transform">
                     +
                   </span>
                   <span className="absolute -inset-1 rounded-full bg-red-500/50 animate-ping -z-10" />
@@ -492,7 +492,7 @@ export const RealApartmentWalkthroughViewer: React.FC = () => {
                   max={50}
                   value={panOffset}
                   onChange={e => setPanOffset(Number(e.target.value))}
-                  className="w-24 sm:w-32 accent-[#D92228] cursor-pointer"
+                  className="w-24 sm:w-32 accent-[#B86E00] cursor-pointer"
                 />
               </div>
             </div>
@@ -505,7 +505,7 @@ export const RealApartmentWalkthroughViewer: React.FC = () => {
             {/* Property Summary Header */}
             <div className="pb-3 border-b border-gray-200">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-red-100 text-[#D92228]">
+                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-red-100 text-[#8A5300]">
                   Sample listing
                 </span>
                 <span className="font-display font-black text-lg text-navy-950">
@@ -529,7 +529,7 @@ export const RealApartmentWalkthroughViewer: React.FC = () => {
               </div>
               <div className="flex items-center justify-between text-xs">
                 <span className="text-gray-500 font-semibold">Room Size:</span>
-                <span className="font-mono font-bold text-[#D92228]">{activeRoom.dimensions}</span>
+                <span className="font-mono font-bold text-[#8A5300]">{activeRoom.dimensions}</span>
               </div>
               <div className="flex items-center justify-between text-xs">
                 <span className="text-gray-500 font-semibold">Carpet Area:</span>
@@ -568,7 +568,7 @@ export const RealApartmentWalkthroughViewer: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setBookingConfirmed(true)}
-                className="w-full py-3 bg-[#D92228] hover:bg-[#B7181D] text-white font-extrabold text-xs rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
+                className="w-full py-3 bg-[#B86E00] hover:bg-[#8A5300] text-white font-extrabold text-xs rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
               >
                 <Video className="w-4 h-4" />
                 <span>Request Live On-Site Video Call</span>

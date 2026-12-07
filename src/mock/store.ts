@@ -1,4 +1,5 @@
-import { CATEGORIES, INITIAL_LISTINGS, VENDOR_ORGANIZATIONS, MOCK_AUDIT_LOGS, MOCK_CONVERSATIONS } from './data';
+import { CATEGORIES, VENDOR_ORGANIZATIONS, MOCK_AUDIT_LOGS, MOCK_CONVERSATIONS } from './data';
+import { api } from '../services/api';
 import type { 
   Listing, 
   ListingStatus, 
@@ -124,9 +125,8 @@ class LocalStore {
       if (savedListings) {
         this.listings = JSON.parse(savedListings);
       } else {
-        // Hydrate initial listings with Indian real estate attributes
-        this.listings = INITIAL_LISTINGS.map(l => this.enrichListingDetails(l));
-        this.persistListings();
+        this.listings = [];
+        void this.loadListingsFromApi();
       }
 
       const savedFavs = safeStorage.getItem(STORAGE_KEYS.FAVORITES);
@@ -292,7 +292,28 @@ class LocalStore {
       }
     } catch (err) {
       console.warn('LocalStorage error in store:', err);
+      this.listings = [];
+      void this.loadListingsFromApi();
+    }
+  }
+
+  public async loadListingsFromApi(): Promise<void> {
+    try {
+      const res = await api.getListings({ limit: 100 });
+      if (res && Array.isArray(res.listings)) {
+        this.listings = res.listings.map(l => this.enrichListingDetails(l));
+        this.persistListings();
+        return;
+      }
+    } catch (err) {
+      console.warn('API listings fetch failed:', err);
+    }
+
+    // Only load local demo listings if explicitly enabled for offline/demo mode or unit tests
+    if (this.listings.length === 0 && (import.meta.env?.VITE_ENABLE_DEMO_FALLBACK === 'true' || import.meta.env?.MODE === 'test')) {
+      const { INITIAL_LISTINGS } = await import('./data');
       this.listings = INITIAL_LISTINGS.map(l => this.enrichListingDetails(l));
+      this.persistListings();
     }
   }
 
@@ -892,8 +913,8 @@ class LocalStore {
     }, null, 2);
   }
 
-  public resetToSeedData() {
-    this.listings = INITIAL_LISTINGS.map(l => this.enrichListingDetails(l));
+  public async resetToSeedData() {
+    await this.loadListingsFromApi();
     this.favorites.clear();
     this.leads = [];
     this.auditLogs = MOCK_AUDIT_LOGS;

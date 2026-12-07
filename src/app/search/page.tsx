@@ -8,6 +8,7 @@ import { MapExplorer } from '../../components/location/MapExplorer';
 import { PropertyComparisonModal } from '../../components/listing/PropertyComparisonModal';
 import { SavedSearchesModal } from '../../components/search/SavedSearchesModal';
 import { motion, useReducedMotion } from 'framer-motion';
+import { api } from '../../services/api';
 import { store } from '../../mock/store';
 import type { Listing, SavedSearch } from '../../types';
 import { 
@@ -122,10 +123,25 @@ export const SearchPage: React.FC<SearchPageProps> = ({
         return false;
       }
 
-      // RERA only match
+      // RERA only match: use the admin-approved badge when the listing carries one
       if (filters.reraOnly) {
-        const hasRera = Boolean(listing.propertyDetails?.reraId || listing.propertyDetails?.reraApproved);
+        const hasRera = listing.badges ? listing.badges.rera : Boolean(listing.propertyDetails?.reraId || listing.propertyDetails?.reraApproved);
         if (!hasRera) return false;
+      }
+
+      // Property feature filters: a listing that doesn't state the feature does not match
+      const attrs = listing.attributes || {};
+      const bedrooms = parseInt(String(attrs.bedrooms ?? attrs.bhk ?? ""), 10);
+      if (filters.minBedrooms && !(bedrooms >= filters.minBedrooms)) return false;
+      if (filters.minBathrooms && !(Number(attrs.bathrooms) >= filters.minBathrooms)) return false;
+      if (filters.minBalconies && !(Number(attrs.balconies) >= filters.minBalconies)) return false;
+      if (filters.minCarpetArea && !(Number(attrs.carpetArea) >= filters.minCarpetArea)) return false;
+      if (filters.facing && !String(attrs.facing || listing.propertyDetails?.facing || '').toLowerCase().startsWith(filters.facing.toLowerCase())) return false;
+      if (filters.availability && attrs.availability !== filters.availability) return false;
+      if (filters.roadFacingOnly && !(attrs.roadFacing === true || attrs.roadFacing === 'true')) return false;
+      if (filters.amenities?.length) {
+        const have: string[] = Array.isArray(attrs.amenities) ? attrs.amenities : [];
+        if (!filters.amenities.every(a => have.includes(a))) return false;
       }
 
       // Ownership type match
@@ -188,6 +204,19 @@ export const SearchPage: React.FC<SearchPageProps> = ({
       minTrustScore: filters.minTrustScore > 0 ? filters.minTrustScore : undefined,
       alertFrequency: 'INSTANT'
     });
+    // Email alerts are server-side and need an account; the local list above works for guests too.
+    if (api.getToken()) {
+      api.createSavedSearch(
+        `${filters.city !== 'All Cities' ? filters.city : 'All India'} ${filters.categorySlug}`,
+        {
+          city: filters.city !== 'All Cities' ? filters.city : undefined,
+          categorySlug: filters.categorySlug && filters.categorySlug !== 'all' ? filters.categorySlug : undefined,
+          minPrice: filters.minPrice > 0 ? filters.minPrice : undefined,
+          maxPrice: filters.maxPrice < 500000000 ? filters.maxPrice : undefined,
+          minBedrooms: filters.minBedrooms,
+        }
+      ).catch(() => { /* no filter chosen or limit reached: the local copy is still kept */ });
+    }
     setSaveSuccessMsg(true);
     setTimeout(() => setSaveSuccessMsg(false), 2500);
   };
@@ -439,9 +468,9 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setMobileFiltersOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-50 hover:bg-red-100 border border-red-200 text-[#D92228] text-xs font-bold transition-all cursor-pointer self-start sm:self-auto group shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-50 hover:bg-red-100 border border-red-200 text-[#8A5300] text-xs font-bold transition-all cursor-pointer self-start sm:self-auto group shrink-0"
                 >
-                  <span className="w-4 h-4 rounded-full bg-[#D92228] text-white flex items-center justify-center text-[10px] font-bold">
+                  <span className="w-4 h-4 rounded-full bg-[#B86E00] text-white flex items-center justify-center text-[10px] font-bold">
                     ₹
                   </span>
                   <span>Add Budget for better results →</span>
@@ -473,7 +502,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                       type="button"
                       onClick={() => setViewMode('list')}
                       className={`p-1.5 rounded-md transition-colors cursor-pointer ${
-                        viewMode === 'list' ? 'bg-white text-[#D92228] shadow-xs' : 'text-gray-600'
+                        viewMode === 'list' ? 'bg-white text-[#8A5300] shadow-xs' : 'text-gray-600'
                       }`}
                       title="Detailed Horizontal Card View"
                     >
@@ -483,7 +512,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                       type="button"
                       onClick={() => setViewMode('grid')}
                       className={`p-1.5 rounded-md transition-colors cursor-pointer ${
-                        viewMode === 'grid' ? 'bg-white text-[#D92228] shadow-xs' : 'text-gray-600'
+                        viewMode === 'grid' ? 'bg-white text-[#8A5300] shadow-xs' : 'text-gray-600'
                       }`}
                       title="Grid Card View"
                     >

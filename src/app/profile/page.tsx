@@ -1,111 +1,108 @@
-import React, { useState, useEffect } from 'react';
-import { ShieldCheck, CheckCircle2, Lock, Smartphone, Laptop } from 'lucide-react';
-import { store } from '../../mock/store';
+import React, { useEffect, useState } from 'react';
+import { ShieldCheck, Lock, Smartphone, Laptop, UserCircle2 } from 'lucide-react';
 import { api } from '../../services/api';
+import type { AuthUser } from '../../services/api';
 
-export const ProfilePage: React.FC = () => {
-  const currentRole = store.getCurrentRole();
-  const [user, setUser] = useState(api.getCurrentUser() || {
-    id: 'usr-curr',
-    name: 'Ananya Roy',
-    email: 'ananya.roy@trustnest.in',
-    phone: '+91 98765 00000',
-    role: currentRole,
-    avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
-    verified_status: 'VERIFIED'
-  });
+interface SessionRow {
+  id: string;
+  user_agent?: string | null;
+  ip_address?: string | null;
+  created_at: string;
+  current?: boolean;
+}
 
-  const [activeSessions, setActiveSessions] = useState([
-    { id: 'sess-1', device: 'Chrome / Windows 11', location: 'Greater Noida, India', current: true, time: 'Active Now' },
-    { id: 'sess-2', device: 'TrustNest PWA / Android 14', location: 'Noida, India', current: false, time: '2 hours ago' },
-    { id: 'sess-3', device: 'Safari / iPhone 15 Pro', location: 'Delhi, India', current: false, time: 'Yesterday' },
-  ]);
+const deviceLabel = (ua?: string | null) => {
+  if (!ua) return 'Unknown device';
+  const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+  const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+  return os ? `${browser} on ${os}` : browser;
+};
+
+export const ProfilePage: React.FC<{ onSignIn?: () => void }> = () => {
+  const [user, setUser] = useState<AuthUser | null>(api.getCurrentUser());
+  const [sessions, setSessions] = useState<SessionRow[]>([]);
+  const [error, setError] = useState('');
+  const loggedIn = Boolean(api.getToken());
 
   useEffect(() => {
-    if (api.getToken()) {
-      api.getMe().then(u => setUser(u)).catch(() => {});
-      api.getSessions().then(sessions => {
-        if (sessions && sessions.length > 0) {
-          setActiveSessions(sessions.map((s, idx) => ({
-            id: s.id,
-            device: s.user_agent || (idx === 0 ? 'Chrome / Windows 11' : 'Mobile Client'),
-            location: s.ip_address ? `IP: ${s.ip_address}` : 'Noida, India',
-            current: idx === 0,
-            time: new Date(s.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-          })));
-        }
-      }).catch(() => {});
-    }
-  }, []);
+    if (!loggedIn) return;
+    api.getMe().then(setUser).catch(e => setError(e instanceof Error ? e.message : 'Could not load your profile.'));
+    api.getSessions().then(rows => setSessions(rows as SessionRow[])).catch(() => {});
+  }, [loggedIn]);
 
-  const handleLogOut = async (id: string) => {
+  const revoke = async (id: string) => {
     try {
       await api.revokeSession(id);
-    } catch (e) {}
-    setActiveSessions(prev => prev.filter(s => s.id !== id));
+      setSessions(prev => prev.filter(s => s.id !== id));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not end that session.');
+    }
   };
+
+  if (!loggedIn || !user) {
+    return (
+      <div className="pt-24 pb-24 max-w-xl mx-auto px-4 text-center space-y-3">
+        <UserCircle2 className="w-14 h-14 mx-auto text-navy-600" />
+        <h1 className="text-2xl font-extrabold text-navy-900">You&apos;re not signed in</h1>
+        <p className="text-sm text-navy-700">Use the Sign in button at the top of the page to log in or create an account, then come back to see your profile.</p>
+      </div>
+    );
+  }
+
+  const verified = user.verified_status === 'VERIFIED';
 
   return (
     <div className="pt-24 pb-24 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
       <div className="bg-cream-50 rounded-3xl p-6 sm:p-8 border border-navy-900/10 shadow-trust flex flex-col sm:flex-row items-center gap-6">
-        <img
-          src={user.avatar_url || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80"}
-          alt=""
-          className="w-20 h-20 rounded-2xl object-cover border-2 border-orange-500 shadow-md"
-        />
-
+        <div aria-hidden className="w-20 h-20 rounded-2xl bg-navy-900 text-amber-soft flex items-center justify-center text-3xl font-extrabold border-2 border-orange-500 shadow-md">
+          {(user.name || user.email).trim().charAt(0).toUpperCase()}
+        </div>
         <div className="space-y-1 text-center sm:text-left flex-1">
-          <div className="flex items-center justify-center sm:justify-start gap-2">
-            <h1 className="text-2xl font-extrabold text-navy-900">{user.name}</h1>
-            <CheckCircle2 className="w-5 h-5 text-trust-green fill-trust-green/20" />
-          </div>
-          <p className="text-xs text-navy-700">{user.email} · {user.phone}</p>
+          <h1 className="text-2xl font-extrabold text-navy-900">{user.name}</h1>
+          <p className="text-xs text-navy-700">{user.email}{user.phone ? ` · ${user.phone}` : ''}</p>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-navy-900 text-amber-soft text-[10px] font-extrabold uppercase rounded-full tracking-wider mt-2">
             <ShieldCheck className="w-3.5 h-3.5 text-orange-500" />
-            {user.role || currentRole} Role Assigned
+            {user.role} account
           </div>
         </div>
       </div>
 
-      {/* Identity Verification Badge */}
-      <div className="bg-navy-900 text-cream-50 rounded-3xl p-6 border border-orange-500/30 flex items-center justify-between">
+      <div className="bg-white rounded-3xl p-6 border border-navy-900/10 flex items-center justify-between gap-4">
         <div>
-          <div className="text-xs font-bold text-amber-soft uppercase tracking-wider">Aadhaar & PAN Identity Audit</div>
-          <div className="text-lg font-extrabold text-white mt-0.5">Government ID Verification PASSED</div>
-          <p className="text-xs text-cream-200">Verified via direct UIDAI/NSDL provider API on 2026-09-15</p>
+          <div className="text-xs font-bold text-navy-600 uppercase tracking-wider">Identity verification</div>
+          <div className="text-lg font-extrabold text-navy-900 mt-0.5">{verified ? 'Verified by TrustNest' : 'Not verified yet'}</div>
+          <p className="text-xs text-navy-700">{verified ? 'Our team has reviewed your identity documents.' : 'Upload your documents when posting a listing to start verification.'}</p>
         </div>
-        <span className="px-3 py-1.5 bg-trust-green text-white font-extrabold text-xs rounded-full uppercase">
-          VERIFIED OWNER
+        <span className={`px-3 py-1.5 font-extrabold text-xs rounded-full uppercase ${verified ? 'bg-navy-900 text-white' : 'bg-cream-200 text-navy-900'}`}>
+          {verified ? 'Verified' : user.verified_status.toLowerCase()}
         </span>
       </div>
 
-      {/* Session Security */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-navy-900/10 shadow-trust space-y-4">
-        <h3 className="text-lg font-extrabold text-navy-900 flex items-center gap-2">
-          <Lock className="w-5 h-5 text-orange-500" />
-          Active Device Sessions Security
-        </h3>
+      {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
 
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-navy-900/10 shadow-trust space-y-4">
+        <h2 className="text-lg font-extrabold text-navy-900 flex items-center gap-2">
+          <Lock className="w-5 h-5 text-orange-500" />
+          Where you&apos;re signed in
+        </h2>
+        {sessions.length === 0 && <p className="text-xs text-navy-700">No active sessions found.</p>}
         <div className="space-y-3">
-          {activeSessions.map(sess => (
-            <div key={sess.id} className="p-4 bg-cream-50 rounded-2xl border border-navy-900/10 flex items-center justify-between">
+          {sessions.map(sess => (
+            <div key={sess.id} className="p-4 bg-cream-50 rounded-2xl border border-navy-900/10 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                {sess.device.includes('Windows') ? (
-                  <Laptop className="w-5 h-5 text-navy-900" />
-                ) : (
-                  <Smartphone className="w-5 h-5 text-orange-500" />
-                )}
+                {/Android|iPhone|iPad/.test(sess.user_agent || '') ? <Smartphone className="w-5 h-5 text-orange-500" /> : <Laptop className="w-5 h-5 text-navy-900" />}
                 <div>
                   <div className="text-xs font-bold text-navy-900">
-                    {sess.device} {sess.current && <span className="text-trust-green ml-1">(Current Session)</span>}
+                    {deviceLabel(sess.user_agent)} {sess.current && <span className="text-navy-600 ml-1">(this device)</span>}
                   </div>
-                  <div className="text-[11px] text-navy-700">{sess.location} · {sess.time}</div>
+                  <div className="text-[11px] text-navy-700">
+                    {sess.ip_address ? `IP ${sess.ip_address} · ` : ''}signed in {new Date(sess.created_at).toLocaleString('en-IN')}
+                  </div>
                 </div>
               </div>
-
               {!sess.current && (
-                <button type="button" onClick={() => handleLogOut(sess.id)} className="px-3 py-1 bg-cream-200 hover:bg-red-600 hover:text-white text-navy-900 text-xs font-bold rounded-xl transition-colors cursor-pointer">
-                  Log Out
+                <button type="button" onClick={() => revoke(sess.id)} className="px-3 py-1 bg-cream-200 hover:bg-navy-900 hover:text-white text-navy-900 text-xs font-bold rounded-xl transition-colors cursor-pointer">
+                  Sign out
                 </button>
               )}
             </div>

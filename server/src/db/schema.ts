@@ -225,4 +225,53 @@ CREATE INDEX IF NOT EXISTS idx_leads_listing ON leads (listing_id);
 CREATE INDEX IF NOT EXISTS idx_messages_conv ON messages (conversation_id);
 CREATE INDEX IF NOT EXISTS idx_favorites_user ON favorites (user_id);
 CREATE INDEX IF NOT EXISTS idx_audit_time ON audit_logs (timestamp);
+
+CREATE TABLE IF NOT EXISTS subscriptions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  plan_id TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'PENDING',
+  amount_inr INTEGER NOT NULL,
+  provider TEXT NOT NULL,
+  provider_ref TEXT,
+  reveals_limit INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  activated_at TEXT,
+  expires_at TEXT,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+CREATE INDEX IF NOT EXISTS idx_subscriptions_user ON subscriptions (user_id, status, expires_at);
+
+CREATE TABLE IF NOT EXISTS listing_badges (
+  listing_id TEXT NOT NULL,
+  badge TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'APPROVED',
+  evidence_note TEXT NOT NULL,
+  reviewer_id TEXT NOT NULL,
+  reviewer_name TEXT NOT NULL,
+  reviewed_at TEXT NOT NULL,
+  PRIMARY KEY (listing_id, badge),
+  FOREIGN KEY (listing_id) REFERENCES listings (id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS saved_searches (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  filters_json TEXT NOT NULL,
+  email_alerts INTEGER NOT NULL DEFAULT 1,
+  last_alert_at TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_saved_searches_user ON saved_searches (user_id);
+
+CREATE TABLE IF NOT EXISTS content_pages (
+  slug TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  published INTEGER NOT NULL DEFAULT 1,
+  updated_by TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
 `;

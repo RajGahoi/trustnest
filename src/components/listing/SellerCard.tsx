@@ -36,7 +36,7 @@ export const SellerCard: React.FC<SellerCardProps> = ({ listing, onOpenChat, onO
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Contact details could not be loaded.';
       setContactError(message);
-      if (message.includes('3 free monthly contact reveals')) onOpenSubscriptionModal?.();
+      if (message.includes('free monthly contact reveals')) onOpenSubscriptionModal?.();
     }
   };
 
@@ -122,7 +122,7 @@ export const SellerCard: React.FC<SellerCardProps> = ({ listing, onOpenChat, onO
               className="w-full flex items-center justify-center gap-2 px-3 py-3 bg-navy-900 text-cream-50 font-bold rounded-2xl text-xs sm:text-sm shadow-md hover:bg-navy-800 transition-colors cursor-pointer group"
             >
               <Lock className="w-4 h-4 text-orange-500 group-hover:scale-110 transition-transform" />
-              <span>View Number ({revealsLeft} free)</span>
+              <span className="whitespace-nowrap">View Number ({revealsLeft} free)</span>
             </button>
           ) : (
             <button

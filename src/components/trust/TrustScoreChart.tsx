@@ -27,6 +27,18 @@ export const TrustScoreChart: React.FC<TrustScoreChartProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isModal, onClose]);
 
+  if (!activeDim) {
+    return (
+      <div className="rounded-2xl border border-navy-900/10 bg-cream-50 p-6 text-center">
+        <div className="text-2xl font-extrabold text-navy-900">{trustScore.overallScore}/100</div>
+        <p className="mt-1 text-xs text-navy-700">A detailed trust breakdown is not available for this listing yet.</p>
+        {isModal && onClose && (
+          <button type="button" onClick={onClose} className="mt-3 px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold cursor-pointer">Close</button>
+        )}
+      </div>
+    );
+  }
+
   const content = (
     <div className="bg-cream-50 rounded-3xl p-6 border border-navy-900/10 shadow-trust text-navy-900 relative overflow-hidden">
       {/* Decorative organic shapes */}

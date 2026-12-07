@@ -45,14 +45,14 @@ export const DownloadBrochureModal: React.FC<DownloadBrochureModalProps> = ({
             @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
             * { box-sizing: border-box; margin: 0; padding: 0; }
             body { font-family: 'Plus Jakarta Sans', sans-serif; color: #0F172A; background: #fff; padding: 24px; font-size: 13px; line-height: 1.5; }
-            .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #D92228; padding-bottom: 16px; margin-bottom: 20px; }
+            .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #B86E00; padding-bottom: 16px; margin-bottom: 20px; }
             .brand { display: flex; align-items: center; gap: 8px; }
             .logo-badge { background: #0F172A; color: #fff; font-weight: 800; padding: 6px 12px; border-radius: 8px; font-size: 18px; }
             .tagline { font-size: 11px; color: #64748B; font-weight: 600; }
             .title { font-size: 22px; font-weight: 800; color: #0F172A; margin-bottom: 6px; }
             .location { font-size: 13px; color: #475569; margin-bottom: 16px; }
             .price-strip { display: flex; justify-content: space-between; align-items: center; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 12px 16px; border-radius: 12px; margin-bottom: 20px; }
-            .price { font-size: 26px; font-weight: 900; color: #D92228; }
+            .price { font-size: 26px; font-weight: 900; color: #B86E00; }
             .specs-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
             .spec-card { background: #F1F5F9; padding: 10px; border-radius: 8px; }
             .spec-label { font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase; }
@@ -60,8 +60,8 @@ export const DownloadBrochureModal: React.FC<DownloadBrochureModalProps> = ({
             .photos-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
             .photo-box { height: 160px; border-radius: 8px; overflow: hidden; background: #000; }
             .photo-box img { width: 100%; height: 100%; object-fit: cover; }
-            .trust-box { border: 2px solid #10B981; background: #ECFDF5; padding: 14px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
-            .trust-score { font-size: 22px; font-weight: 900; color: #065F46; }
+            .trust-box { border: 2px solid #266580; background: #ECFDF5; padding: 14px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+            .trust-score { font-size: 22px; font-weight: 900; color: #123746; }
             .footer { border-top: 1px solid #E2E8F0; padding-top: 14px; display: flex; justify-content: space-between; font-size: 11px; color: #64748B; margin-top: 20px; }
             @media print {
               body { padding: 0; }
@@ -79,7 +79,7 @@ export const DownloadBrochureModal: React.FC<DownloadBrochureModalProps> = ({
               </div>
             </div>
             <div style="text-align: right;">
-              <p style="font-weight: 700; color: #D92228;">REF ID: ${listing.id.toUpperCase()}</p>
+              <p style="font-weight: 700; color: #B86E00;">REF ID: ${listing.id.toUpperCase()}</p>
               <p style="font-size: 10px; color: #64748B;">Generated: ${new Date().toLocaleDateString('en-IN')}</p>
             </div>
           </div>
@@ -95,7 +95,7 @@ export const DownloadBrochureModal: React.FC<DownloadBrochureModalProps> = ({
             <div style="text-align: right;">
               <span style="font-size: 11px; color: #64748B; font-weight: 700; text-transform: uppercase;">Unit Rate & EMI</span>
               <p style="font-weight: 800; font-size: 14px;">${pricePerSqft}</p>
-              <p style="font-size: 11px; color: #10B981; font-weight: 700;">EMI Starting from 7% Available</p>
+              <p style="font-size: 11px; color: #266580; font-weight: 700;">EMI Starting from 7% Available</p>
             </div>
           </div>
 
@@ -128,7 +128,7 @@ export const DownloadBrochureModal: React.FC<DownloadBrochureModalProps> = ({
 
           <div class="trust-box">
             <div>
-              <p style="font-weight: 800; color: #065F46; font-size: 14px;">✓ TrustNest 5-Dimensional Title & Risk Audit PASSED</p>
+              <p style="font-weight: 800; color: #123746; font-size: 14px;">✓ TrustNest 5-Dimensional Title & Risk Audit PASSED</p>
               <p style="font-size: 11px; color: #047857; margin-top: 2px;">Identity, Ownership Deeds, Municipal Ward Map, and Media Authenticity Verified.</p>
             </div>
             <div class="trust-score">
@@ -255,7 +255,7 @@ https://rajgahoi.github.io/trustnest/
 
         {/* Header */}
         <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-red-100 text-[#D92228] flex items-center justify-center font-bold">
+          <div className="w-10 h-10 rounded-xl bg-red-100 text-[#8A5300] flex items-center justify-center font-bold">
             <FileText className="w-6 h-6 stroke-[2.2]" />
           </div>
           <div>
@@ -291,7 +291,7 @@ https://rajgahoi.github.io/trustnest/
             </div>
 
             <div className="text-left sm:text-right">
-              <p className="font-display text-xl font-black text-[#D92228]">
+              <p className="font-display text-xl font-black text-[#8A5300]">
                 {listing.formattedPrice}
               </p>
               <p className="text-[11px] font-semibold text-gray-500">
@@ -341,7 +341,7 @@ https://rajgahoi.github.io/trustnest/
           <button
             type="button"
             onClick={handlePrintPdf}
-            className="w-full py-3.5 bg-[#D92228] hover:bg-[#B7181D] text-white rounded-xl font-extrabold text-xs sm:text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
+            className="w-full py-3.5 bg-[#B86E00] hover:bg-[#8A5300] text-white rounded-xl font-extrabold text-xs sm:text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
           >
             <Printer className="w-4 h-4" />
             <span>Save / Print PDF Brochure</span>

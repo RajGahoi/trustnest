@@ -37,7 +37,7 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Contact details could not be loaded.';
       setContactError(message);
-      if (message.includes('3 free monthly contact reveals')) onOpenSubscriptionModal();
+      if (message.includes('free monthly contact reveals')) onOpenSubscriptionModal();
     }
   };
 

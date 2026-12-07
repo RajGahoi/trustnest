@@ -16,6 +16,7 @@ declare global {
   namespace Express {
     interface Request {
       user?: AuthenticatedUser;
+      sessionId?: string;
     }
   }
 }
@@ -39,8 +40,15 @@ export function authenticateToken(req: Request, res: Response, next: NextFunctio
   }
 
   try {
-    const decoded = jwt.verify(token, config.jwtSecret) as { id: string; email: string; role: string };
+    const decoded = jwt.verify(token, config.jwtSecret) as { id: string; email: string; role: string; sid?: string };
     const db = getDatabase();
+    const session = decoded.sid
+      ? db.prepare('SELECT id FROM sessions WHERE id = ? AND user_id = ? AND revoked_at IS NULL AND expires_at > ?').get(decoded.sid, decoded.id, new Date().toISOString())
+      : undefined;
+    if (!session) {
+      res.status(401).json({ success: false, error: { code: 'SESSION_REVOKED', message: 'This session has ended. Please sign in again.' } });
+      return;
+    }
     const userRow = db.prepare('SELECT id, email, name, role, phone, verified_status FROM users WHERE id = ?').get(decoded.id) as AuthenticatedUser | undefined;
 
     if (!userRow) {
@@ -52,6 +60,7 @@ export function authenticateToken(req: Request, res: Response, next: NextFunctio
     }
 
     req.user = userRow;
+    req.sessionId = decoded.sid;
     next();
   } catch (err) {
     res.status(403).json({
@@ -69,8 +78,10 @@ export function optionalAuthenticateToken(req: Request, res: Response, next: Nex
 
   const token = authHeader.split(' ')[1];
   try {
-    const decoded = jwt.verify(token, config.jwtSecret) as { id: string };
+    const decoded = jwt.verify(token, config.jwtSecret) as { id: string; sid?: string };
     const db = getDatabase();
+    const live = decoded.sid && db.prepare('SELECT id FROM sessions WHERE id = ? AND user_id = ? AND revoked_at IS NULL AND expires_at > ?').get(decoded.sid, decoded.id, new Date().toISOString());
+    if (!live) return next();
     const userRow = db.prepare('SELECT id, email, name, role, phone, verified_status FROM users WHERE id = ?').get(decoded.id) as AuthenticatedUser | undefined;
     if (userRow) {
       req.user = userRow;

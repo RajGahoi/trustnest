@@ -17,6 +17,14 @@ export interface FilterState {
   minArea?: number;
   maxArea?: number;
   dynamicAttrs: Record<string, string>;
+  minBedrooms?: number;
+  minBathrooms?: number;
+  minBalconies?: number;
+  minCarpetArea?: number;
+  facing?: string;
+  availability?: string;
+  amenities?: string[];
+  roadFacingOnly?: boolean;
 }
 
 interface FilterPanelProps {
@@ -263,6 +271,63 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           ))}
         </div>
       )}
+
+      {/* Property features */}
+      <div className="space-y-3 pt-2 border-t border-navy-900/10">
+        <label className="block text-xs font-bold uppercase tracking-wider text-navy-900">Property features</label>
+        <div className="grid grid-cols-2 gap-2">
+          <select aria-label="Minimum bedrooms" value={filters.minBedrooms || ''} onChange={e => onChangeFilters({ ...filters, minBedrooms: e.target.value ? Number(e.target.value) : undefined })}
+            className="w-full px-3 py-2 bg-white border border-navy-900/15 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-orange-500">
+            <option value="">Any bedrooms</option>
+            {[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n}+ bedrooms</option>)}
+          </select>
+          <select aria-label="Minimum bathrooms" value={filters.minBathrooms || ''} onChange={e => onChangeFilters({ ...filters, minBathrooms: e.target.value ? Number(e.target.value) : undefined })}
+            className="w-full px-3 py-2 bg-white border border-navy-900/15 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-orange-500">
+            <option value="">Any bathrooms</option>
+            {[1, 2, 3, 4].map(n => <option key={n} value={n}>{n}+ bathrooms</option>)}
+          </select>
+          <select aria-label="Facing" value={filters.facing || ''} onChange={e => onChangeFilters({ ...filters, facing: e.target.value || undefined })}
+            className="w-full px-3 py-2 bg-white border border-navy-900/15 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-orange-500">
+            <option value="">Any facing</option>
+            {['East', 'West', 'North', 'South', 'North-East', 'North-West', 'South-East', 'South-West'].map(f => <option key={f} value={f}>{f}</option>)}
+          </select>
+          <select aria-label="Availability" value={filters.availability || ''} onChange={e => onChangeFilters({ ...filters, availability: e.target.value || undefined })}
+            className="w-full px-3 py-2 bg-white border border-navy-900/15 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-orange-500">
+            <option value="">Any availability</option>
+            {['Ready to move', 'Under construction', 'Available from next month'].map(a => <option key={a} value={a}>{a}</option>)}
+          </select>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <select aria-label="Minimum balconies" value={filters.minBalconies || ''} onChange={e => onChangeFilters({ ...filters, minBalconies: e.target.value ? Number(e.target.value) : undefined })}
+            className="w-full px-3 py-2 bg-white border border-navy-900/15 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-orange-500">
+            <option value="">Any balconies</option>
+            {[1, 2, 3].map(n => <option key={n} value={n}>{n}+ balconies</option>)}
+          </select>
+          <input aria-label="Minimum carpet area in square feet" type="number" min={0} inputMode="numeric" placeholder="Min carpet (sq.ft)" value={filters.minCarpetArea || ''}
+            onChange={e => onChangeFilters({ ...filters, minCarpetArea: e.target.value ? Number(e.target.value) : undefined })}
+            className="w-full px-3 py-2 bg-white border border-navy-900/15 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-orange-500" />
+        </div>
+        <label className="flex items-center gap-2 text-xs font-semibold text-navy-700 cursor-pointer">
+          <input type="checkbox" checked={Boolean(filters.roadFacingOnly)} onChange={e => onChangeFilters({ ...filters, roadFacingOnly: e.target.checked || undefined })} className="accent-orange-500 w-4 h-4" />
+          Road facing only
+        </label>
+        <div className="flex flex-wrap gap-1.5">
+          {['Lift', 'Power backup', 'Parking', 'Gym', 'Swimming pool', 'Security', 'Park', 'Clubhouse', 'Water supply', 'Gated society'].map(a => {
+            const on = (filters.amenities || []).includes(a);
+            return (
+              <button key={a} type="button" aria-pressed={on}
+                onClick={() => {
+                  const next = on ? (filters.amenities || []).filter(x => x !== a) : [...(filters.amenities || []), a];
+                  onChangeFilters({ ...filters, amenities: next.length ? next : undefined });
+                }}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition-colors ${on ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-navy-800 border-navy-900/15 hover:border-orange-500'}`}>
+                {a}
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-[11px] text-navy-600">Listings that don&apos;t state a feature are hidden when you filter on it.</p>
+      </div>
 
       {/* Seller Type Filter */}
       <div>

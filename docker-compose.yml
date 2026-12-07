@@ -10,9 +10,18 @@ services:
     environment:
       - PORT=4000
       - NODE_ENV=production
-      - JWT_SECRET=trustnest_super_secure_jwt_secret_key_2026_xyz!
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET (openssl rand -hex 32) in your environment or a .env file}
       - JWT_EXPIRES_IN=7d
-      - CORS_ORIGIN=http://localhost:5173,http://localhost:4000,http://localhost:3000
+      - SEED_DEMO_DATA=${SEED_DEMO_DATA:-false}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - MAIL_FROM=${MAIL_FROM:-}
+      - ENQUIRY_ADMIN_EMAIL=${ENQUIRY_ADMIN_EMAIL:-}
+      - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID:-}
+      - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET:-}
+      - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:5173,http://localhost:4000,http://localhost:3000}
       # Default: SQLite file-based persistence (zero-setup, fast local & edge)
       - DATABASE_PATH=data/trustnest.db
       # For PostgreSQL deployment, uncomment the following line and trustnest-postgres service below:

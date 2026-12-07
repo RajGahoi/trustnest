@@ -23,7 +23,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate('security')}
-                  className="text-gray-900 font-bold underline hover:text-[#D92228] transition-colors cursor-pointer"
+                  className="text-gray-900 font-bold underline hover:text-[#8A5300] transition-colors cursor-pointer"
                 >
                   Read more
                 </button>
@@ -33,15 +33,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <div>
               <h4 className="font-bold text-xs text-[#1A202C] mb-1">More from our Network</h4>
               <div className="flex items-center gap-3 text-xs text-gray-600">
-                <a href="https://www.timesnownews.com" target="_blank" rel="noreferrer" className="hover:text-[#D92228] transition-colors cursor-pointer">
+                <a href="https://www.timesnownews.com" target="_blank" rel="noreferrer" className="hover:text-[#8A5300] transition-colors cursor-pointer">
                   Times Now
                 </a>
                 <span className="text-gray-300">|</span>
-                <a href="https://economictimes.indiatimes.com" target="_blank" rel="noreferrer" className="hover:text-[#D92228] transition-colors cursor-pointer">
+                <a href="https://economictimes.indiatimes.com" target="_blank" rel="noreferrer" className="hover:text-[#8A5300] transition-colors cursor-pointer">
                   ET Now
                 </a>
                 <span className="text-gray-300">|</span>
-                <a href="https://navbharattimes.indiatimes.com" target="_blank" rel="noreferrer" className="hover:text-[#D92228] transition-colors cursor-pointer">
+                <a href="https://navbharattimes.indiatimes.com" target="_blank" rel="noreferrer" className="hover:text-[#8A5300] transition-colors cursor-pointer">
                   Navbharat Times
                 </a>
               </div>
@@ -125,7 +125,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                         const city = item.replace('Property in ', '');
                         onNavigate(`search?city=${encodeURIComponent(city)}`);
                       }}
-                      className="hover:text-[#D92228] transition-colors"
+                      className="hover:text-[#8A5300] transition-colors"
                     >
                       {item}
                     </a>
@@ -151,7 +151,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                         const city = item.replace('New Projects in ', '');
                         onNavigate(`search?city=${encodeURIComponent(city)}&category=property`);
                       }}
-                      className="hover:text-[#D92228] transition-colors"
+                      className="hover:text-[#8A5300] transition-colors"
                     >
                       {item}
                     </a>
@@ -170,7 +170,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                     e.preventDefault();
                     onNavigate('loans');
                   }}
-                  className="hover:text-[#D92228] transition-colors cursor-pointer"
+                  className="hover:text-[#8A5300] transition-colors cursor-pointer"
                 >
                   Home Loan
                 </a>
@@ -181,7 +181,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                     e.preventDefault();
                     onNavigate('interiors');
                   }}
-                  className="hover:text-[#D92228] transition-colors cursor-pointer"
+                  className="hover:text-[#8A5300] transition-colors cursor-pointer"
                 >
                   Home Interior
                 </a>
@@ -192,7 +192,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                     e.preventDefault();
                     onNavigate('emi-calculator');
                   }}
-                  className="hover:text-[#D92228] transition-colors cursor-pointer"
+                  className="hover:text-[#8A5300] transition-colors cursor-pointer"
                 >
                   EMI Calculator
                 </a>
@@ -203,7 +203,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                     e.preventDefault();
                     onNavigate('rates-trends');
                   }}
-                  className="hover:text-[#D92228] transition-colors cursor-pointer"
+                  className="hover:text-[#8A5300] transition-colors cursor-pointer"
                 >
                   Rates & Trends
                 </a>
@@ -214,7 +214,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                     e.preventDefault();
                     onNavigate('search?category=pg');
                   }}
-                  className="hover:text-[#D92228] transition-colors cursor-pointer"
+                  className="hover:text-[#8A5300] transition-colors cursor-pointer"
                 >
                   PG / Co-Living
                 </a>
@@ -225,7 +225,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                     e.preventDefault();
                     onNavigate('valuation');
                   }}
-                  className="hover:text-[#D92228] transition-colors cursor-pointer"
+                  className="hover:text-[#8A5300] transition-colors cursor-pointer"
                 >
                   Property Valuation
                 </a>
@@ -377,7 +377,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </button>
 
           <div className="text-center space-y-3">
-            <div className="w-14 h-14 rounded-2xl bg-[#D92228] text-white flex items-center justify-center mx-auto shadow-lg">
+            <div className="w-14 h-14 rounded-2xl bg-[#B86E00] text-white flex items-center justify-center mx-auto shadow-lg">
               <Smartphone className="w-8 h-8" />
             </div>
             <h3 className="font-display text-2xl font-black">
@@ -433,7 +433,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           <button
             type="button"
             onClick={() => setAppModalOpen(false)}
-            className="w-full mt-6 py-3 bg-[#D92228] hover:bg-red-700 text-white rounded-xl font-bold text-xs transition-colors cursor-pointer"
+            className="w-full mt-6 py-3 bg-[#B86E00] hover:bg-red-700 text-white rounded-xl font-bold text-xs transition-colors cursor-pointer"
           >
             Close
           </button>

@@ -127,7 +127,7 @@ export const RatesAndTrendsPage: React.FC<RatesAndTrendsPageProps> = ({ onNaviga
           <button
             type="button"
             onClick={() => onNavigate(`search?city=${encodeURIComponent(selectedCity)}`)}
-            className="px-5 py-2.5 rounded-xl bg-[#D92228] hover:bg-red-700 text-white font-extrabold text-xs shadow-md transition-all cursor-pointer flex items-center gap-2 self-start sm:self-auto"
+            className="px-5 py-2.5 rounded-xl bg-[#B86E00] hover:bg-red-700 text-white font-extrabold text-xs shadow-md transition-all cursor-pointer flex items-center gap-2 self-start sm:self-auto"
           >
             <Search className="w-4 h-4" />
             <span>Browse {selectedCity} Properties</span>
@@ -178,7 +178,7 @@ export const RatesAndTrendsPage: React.FC<RatesAndTrendsPageProps> = ({ onNaviga
                     <button
                       type="button"
                       onClick={() => onNavigate(`search?q=${encodeURIComponent(item.locality)}`)}
-                      className="px-3.5 py-1.5 rounded-lg bg-gray-100 hover:bg-[#D92228] hover:text-white text-gray-800 font-bold text-xs transition-colors cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-lg bg-gray-100 hover:bg-[#B86E00] hover:text-white text-gray-800 font-bold text-xs transition-colors cursor-pointer"
                     >
                       View Listings
                     </button>

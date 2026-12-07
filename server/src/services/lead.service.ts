@@ -1,5 +1,6 @@
 import { getDatabase } from '../db/connection.js';
 import { AppError } from '../middlewares/error.js';
+import { sendEnquiryEmail } from './mail.service.js';
 
 export interface CreateLeadDTO {
   listingId: string;
@@ -15,7 +16,7 @@ export class LeadService {
   public static createLead(data: CreateLeadDTO) {
     const db = getDatabase();
 
-    const listing = db.prepare('SELECT id, title, seller_id FROM listings WHERE id = ?').get(data.listingId) as any;
+    const listing = db.prepare('SELECT id, title, seller_id, seller_email FROM listings WHERE id = ?').get(data.listingId) as any;
     if (!listing) {
       throw new AppError('Listing not found.', 404, 'LISTING_NOT_FOUND');
     }
@@ -49,6 +50,18 @@ export class LeadService {
 
     // Increment leads count on the listing
     db.prepare('UPDATE listings SET leads_count = leads_count + 1 WHERE id = ?').run(data.listingId);
+
+    if (listing.seller_email) {
+      void sendEnquiryEmail({
+        sellerEmail: listing.seller_email,
+        listingTitle: listing.title,
+        buyerName: cleanName,
+        buyerPhone: cleanPhone,
+        buyerEmail: cleanEmail,
+        message: cleanMsg,
+        channel,
+      });
+    }
 
     return {
       id,

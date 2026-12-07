@@ -195,7 +195,7 @@ export const MagicHomesProjectsCarousel: React.FC<MagicHomesProjectsCarouselProp
         <div className="flex items-start justify-between gap-4 mb-6">
           <div className="flex items-start gap-3 text-left">
             {/* Coral Pink Building Icon */}
-            <div className="w-10 h-10 rounded-xl bg-[#FFF1F2] border border-red-200 flex items-center justify-center text-[#D92228] shrink-0 shadow-2xs mt-0.5">
+            <div className="w-10 h-10 rounded-xl bg-[#FFF6E5] border border-red-200 flex items-center justify-center text-[#8A5300] shrink-0 shadow-2xs mt-0.5">
               <Building className="w-5 h-5 stroke-[2.2]" />
             </div>
 
@@ -206,7 +206,7 @@ export const MagicHomesProjectsCarousel: React.FC<MagicHomesProjectsCarouselProp
                   155 New Projects in Ghaziabad
                 </h2>
                 {/* magicHomes Logo Badge (Exact match) */}
-                <div className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-[#FFF5F5] border border-red-200 text-[#D92228] font-bold text-[11px] leading-none">
+                <div className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-[#FFF6E5] border border-red-200 text-[#8A5300] font-bold text-[11px] leading-none">
                   <span>magic</span>
                   <span className="font-black">Homes</span>
                 </div>
@@ -225,7 +225,7 @@ export const MagicHomesProjectsCarousel: React.FC<MagicHomesProjectsCarouselProp
           <button
             type="button"
             onClick={handleViewAll}
-            className="flex items-center gap-1 text-xs sm:text-sm font-bold text-[#D92228] hover:text-red-700 transition-colors shrink-0 pt-1 cursor-pointer"
+            className="flex items-center gap-1 text-xs sm:text-sm font-bold text-[#8A5300] hover:text-red-700 transition-colors shrink-0 pt-1 cursor-pointer"
           >
             <span>View All (155)</span>
             <ChevronRight className="w-4 h-4 stroke-[2.5]" />
@@ -245,7 +245,7 @@ export const MagicHomesProjectsCarousel: React.FC<MagicHomesProjectsCarouselProp
                 className="flex flex-col items-center text-center cursor-pointer group/item shrink-0 w-[110px] sm:w-[125px]"
               >
                 {/* Circular Image with Red Ring Border (Exact match to screenshot) */}
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 border-2 border-[#D92228] shadow-xs group-hover/item:scale-105 group-hover/item:border-red-600 transition-transform duration-300 relative bg-white">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 border-2 border-[#B86E00] shadow-xs group-hover/item:scale-105 group-hover/item:border-red-600 transition-transform duration-300 relative bg-white">
                   <div className="w-full h-full rounded-full overflow-hidden bg-gray-100">
                     <img
                       src={proj.image}
@@ -256,7 +256,7 @@ export const MagicHomesProjectsCarousel: React.FC<MagicHomesProjectsCarouselProp
                 </div>
 
                 {/* Short Title (e.g. T Homes P..., ATS Floral ...) */}
-                <h3 className="font-bold text-xs sm:text-sm text-gray-900 mt-2.5 truncate w-full group-hover/item:text-[#D92228] transition-colors">
+                <h3 className="font-bold text-xs sm:text-sm text-gray-900 mt-2.5 truncate w-full group-hover/item:text-[#8A5300] transition-colors">
                   {proj.shortName}
                 </h3>
 
@@ -278,7 +278,7 @@ export const MagicHomesProjectsCarousel: React.FC<MagicHomesProjectsCarouselProp
             type="button"
             onClick={scrollRight}
             aria-label="Scroll projects right"
-            className="absolute -right-3 top-1/3 -translate-y-1/2 w-9 h-9 rounded-full bg-white border border-gray-200 shadow-md hover:shadow-lg flex items-center justify-center text-[#D92228] hover:bg-red-50 transition-all z-10 cursor-pointer active:scale-95 hidden sm:flex"
+            className="absolute -right-3 top-1/3 -translate-y-1/2 w-9 h-9 rounded-full bg-white border border-gray-200 shadow-md hover:shadow-lg flex items-center justify-center text-[#8A5300] hover:bg-red-50 transition-all z-10 cursor-pointer active:scale-95 hidden sm:flex"
           >
             <ChevronRight className="w-5 h-5 stroke-[2.5]" />
           </button>
@@ -288,7 +288,7 @@ export const MagicHomesProjectsCarousel: React.FC<MagicHomesProjectsCarouselProp
             type="button"
             onClick={scrollLeft}
             aria-label="Scroll projects left"
-            className="absolute -left-3 top-1/3 -translate-y-1/2 w-9 h-9 rounded-full bg-white border border-gray-200 shadow-md hover:shadow-lg flex items-center justify-center text-[#D92228] hover:bg-red-50 transition-all z-10 cursor-pointer active:scale-95 hidden sm:flex"
+            className="absolute -left-3 top-1/3 -translate-y-1/2 w-9 h-9 rounded-full bg-white border border-gray-200 shadow-md hover:shadow-lg flex items-center justify-center text-[#8A5300] hover:bg-red-50 transition-all z-10 cursor-pointer active:scale-95 hidden sm:flex"
           >
             <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
           </button>
@@ -319,7 +319,7 @@ export const MagicHomesProjectsCarousel: React.FC<MagicHomesProjectsCarouselProp
               </div>
 
               <div>
-                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-red-100 text-[#D92228]">
+                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-red-100 text-[#8A5300]">
                   UP RERA Approved
                 </span>
                 <h3 className="font-display text-lg sm:text-xl font-black text-navy-950 mt-1">
@@ -351,7 +351,7 @@ export const MagicHomesProjectsCarousel: React.FC<MagicHomesProjectsCarouselProp
             <div className="space-y-2 mb-6 text-xs text-gray-600">
               <div className="flex items-center gap-2 text-navy-900 font-bold">
                 <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                <span>RERA Registration ID: <strong className="font-mono text-[#D92228]">{selectedProject.reraId}</strong></span>
+                <span>RERA Registration ID: <strong className="font-mono text-[#8A5300]">{selectedProject.reraId}</strong></span>
               </div>
               <p className="text-gray-600 leading-relaxed">
                 Premium high-rise gated society with multi-tier biometric security, dedicated car parking, club house with Olympic size pool, and direct access to 60–100 ft wide arterial sector roads.
@@ -368,7 +368,7 @@ export const MagicHomesProjectsCarousel: React.FC<MagicHomesProjectsCarouselProp
                 <button
                   type="button"
                   onClick={() => setCallbackRequested(true)}
-                  className="w-full py-3 bg-[#D92228] hover:bg-red-700 text-white rounded-xl font-bold text-xs shadow-md transition-colors cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-[#B86E00] hover:bg-red-700 text-white rounded-xl font-bold text-xs shadow-md transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Phone className="w-4 h-4" />
                   <span>Request Instant Callback</span>
@@ -385,9 +385,9 @@ export const MagicHomesProjectsCarousel: React.FC<MagicHomesProjectsCarouselProp
                             <title>Official Project Factsheet - ${selectedProject.name}</title>
                             <style>
                               body { font-family: sans-serif; padding: 24px; color: #1e293b; }
-                              .header { border-bottom: 3px solid #D92228; padding-bottom: 12px; margin-bottom: 20px; }
+                              .header { border-bottom: 3px solid #B86E00; padding-bottom: 12px; margin-bottom: 20px; }
                               .title { font-size: 24px; font-weight: bold; color: #0f172a; }
-                              .badge { background: #fee2e2; color: #b91c1c; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 11px; }
+                              .badge { background: #FFF6E5; color: #b91c1c; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 11px; }
                               .specs { margin: 20px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
                               .box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 8px; }
                             </style>

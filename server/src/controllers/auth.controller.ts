@@ -5,7 +5,7 @@ export class AuthController {
   public static async register(req: Request, res: Response, next: NextFunction) {
     try {
       const { email, password, name, phone, role } = req.body;
-      const result = await AuthService.register({ email, password, name, phone, role });
+      const result = await AuthService.register({ email, password, name, phone, role }, { userAgent: req.get('user-agent') || '', ip: req.ip || '' });
 
       res.status(201).json({
         success: true,
@@ -19,7 +19,7 @@ export class AuthController {
   public static async login(req: Request, res: Response, next: NextFunction) {
     try {
       const { email, password } = req.body;
-      const result = await AuthService.login({ email, password });
+      const result = await AuthService.login({ email, password }, { userAgent: req.get('user-agent') || '', ip: req.ip || '' });
 
       res.status(200).json({
         success: true,
@@ -55,7 +55,7 @@ export class AuthController {
       const sessions = AuthService.getActiveSessions(req.user.id);
       res.status(200).json({
         success: true,
-        data: sessions
+        data: (sessions as any[]).map(x => ({ ...x, current: x.id === req.sessionId }))
       });
     } catch (err) {
       next(err);
@@ -80,6 +80,7 @@ export class AuthController {
   }
 
   public static async logout(req: Request, res: Response) {
+    if (req.sessionId) AuthService.revokeCurrent(req.sessionId);
     res.status(200).json({
       success: true,
       message: 'Logged out successfully.'

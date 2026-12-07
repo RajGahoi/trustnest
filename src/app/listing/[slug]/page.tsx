@@ -1,3 +1,4 @@
+import { StickyContactBar } from '../../../components/listing/StickyContactBar';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -292,7 +293,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                       e.preventDefault();
                       window.location.hash = '#loans?tab=eligibility';
                     }}
-                    className="text-[#D92228] hover:underline font-extrabold flex items-center gap-1 cursor-pointer"
+                    className="text-[#8A5300] hover:underline font-extrabold flex items-center gap-1 cursor-pointer"
                   >
                     <span>Need Home Loan? Check Eligibility</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -372,28 +373,55 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                 </div>
                 <div className="p-3.5 bg-white rounded-2xl border border-navy-900/10">
                   <div className="text-[11px] font-semibold text-gray-500">Road Width</div>
-                  <div className="text-sm font-extrabold text-orange-600 mt-0.5">{listing.attributes.roadWidth || listing.propertyDetails?.roadWidth || '60 ft Wide Main Road'}</div>
+                  <div className="text-sm font-extrabold text-orange-600 mt-0.5">{listing.attributes.roadWidth || listing.propertyDetails?.roadWidth || 'Not specified'}</div>
                 </div>
                 <div className="p-3.5 bg-white rounded-2xl border border-navy-900/10">
                   <div className="text-[11px] font-semibold text-gray-500">Facing / Orientation</div>
-                  <div className="text-sm font-extrabold text-navy-900 mt-0.5">{listing.attributes.facing || listing.propertyDetails?.facing || 'East Facing'}</div>
+                  <div className="text-sm font-extrabold text-navy-900 mt-0.5">{listing.attributes.facing || listing.propertyDetails?.facing || 'Not specified'}</div>
                 </div>
                 <div className="p-3.5 bg-white rounded-2xl border border-navy-900/10">
                   <div className="text-[11px] font-semibold text-gray-500">Zoning / Land Use</div>
-                  <div className="text-sm font-extrabold text-navy-900 mt-0.5">{listing.attributes.zoning || listing.propertyDetails?.landUse || 'Freehold Title'}</div>
+                  <div className="text-sm font-extrabold text-navy-900 mt-0.5">{listing.attributes.zoning || listing.propertyDetails?.landUse || 'Not specified'}</div>
                 </div>
                 <div className="p-3.5 bg-white rounded-2xl border border-navy-900/10">
                   <div className="text-[11px] font-semibold text-gray-500">Property Type</div>
-                  <div className="text-sm font-extrabold text-navy-900 mt-0.5">{listing.attributes.propertyType || listing.attributes.bhk || 'Commercial/Residential'}</div>
+                  <div className="text-sm font-extrabold text-navy-900 mt-0.5">{listing.attributes.propertyType || listing.attributes.bhk || 'Not specified'}</div>
                 </div>
                 <div className="p-3.5 bg-white rounded-2xl border border-navy-900/10">
                   <div className="text-[11px] font-semibold text-gray-500">Water / Utilities</div>
-                  <div className="text-sm font-extrabold text-trust-green mt-0.5">{listing.attributes.waterSource || 'Connected & Verified'}</div>
+                  <div className="text-sm font-extrabold text-trust-green mt-0.5">{listing.attributes.waterSource || 'Not specified'}</div>
                 </div>
                 <div className="p-3.5 bg-white rounded-2xl border border-navy-900/10">
                   <div className="text-[11px] font-semibold text-gray-500">Possession Status</div>
-                  <div className="text-sm font-extrabold text-navy-900 mt-0.5">Ready for Possession</div>
+                  <div className="text-sm font-extrabold text-navy-900 mt-0.5">{listing.attributes.availability || listing.propertyDetails?.possessionStatus?.replaceAll('_', ' ').toLowerCase() || 'Not specified'}</div>
                 </div>
+                {([
+                  ['Bedrooms', listing.attributes.bedrooms],
+                  ['Bathrooms', listing.attributes.bathrooms],
+                  ['Balconies', listing.attributes.balconies],
+                  ['Carpet Area', listing.attributes.carpetArea ? `${listing.attributes.carpetArea} sq.ft` : undefined],
+                ] as [string, string | number | undefined][]).filter(([, v]) => v !== undefined && v !== '' && v !== null).map(([label, v]) => (
+                  <div key={label} className="p-3.5 bg-white rounded-2xl border border-navy-900/10">
+                    <div className="text-[11px] font-semibold text-gray-500">{label}</div>
+                    <div className="text-sm font-extrabold text-navy-900 mt-0.5">{v}</div>
+                  </div>
+                ))}
+                {listing.attributes.roadFacing && (
+                  <div className="p-3.5 bg-white rounded-2xl border border-navy-900/10">
+                    <div className="text-[11px] font-semibold text-gray-500">Road Facing</div>
+                    <div className="text-sm font-extrabold text-navy-900 mt-0.5">Yes</div>
+                  </div>
+                )}
+                {Array.isArray(listing.attributes.amenities) && listing.attributes.amenities.length > 0 && (
+                  <div className="p-3.5 bg-white rounded-2xl border border-navy-900/10 col-span-2 sm:col-span-3">
+                    <div className="text-[11px] font-semibold text-gray-500 mb-1.5">Amenities</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {listing.attributes.amenities.map((a: string) => (
+                        <span key={a} className="text-[11px] font-bold bg-cream-100 text-navy-800 px-2.5 py-1 rounded-full">{a}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Amenities & Infrastructure Highlights */}
@@ -549,14 +577,14 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
           {/* DOWNLOAD BROCHURE CARD (EXACT MAGICBRICKS SCREENSHOT MATCH) */}
           <div
             onClick={() => setBrochureModalOpen(true)}
-            className="p-5 bg-white rounded-3xl border border-gray-200/90 shadow-sm hover:shadow-md hover:border-[#D92228] transition-all cursor-pointer flex items-center justify-between group text-left"
+            className="p-5 bg-white rounded-3xl border border-gray-200/90 shadow-sm hover:shadow-md hover:border-[#B86E00] transition-all cursor-pointer flex items-center justify-between group text-left"
           >
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-red-50 border border-red-200/80 flex items-center justify-center text-[#D92228] group-hover:scale-105 transition-transform">
+              <div className="w-11 h-11 rounded-2xl bg-red-50 border border-red-200/80 flex items-center justify-center text-[#8A5300] group-hover:scale-105 transition-transform">
                 <FileText className="w-6 h-6 stroke-[2]" />
               </div>
               <div>
-                <h4 className="font-extrabold text-sm text-navy-950 group-hover:text-[#D92228] transition-colors">
+                <h4 className="font-extrabold text-sm text-navy-950 group-hover:text-[#8A5300] transition-colors">
                   Download Brochure
                 </h4>
                 <p className="text-[11px] text-gray-500 mt-0.5">
@@ -565,7 +593,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
               </div>
             </div>
 
-            <span className="p-2 rounded-xl bg-gray-50 group-hover:bg-red-50 text-gray-500 group-hover:text-[#D92228] transition-colors">
+            <span className="p-2 rounded-xl bg-gray-50 group-hover:bg-red-50 text-gray-500 group-hover:text-[#8A5300] transition-colors">
               <Download className="w-4 h-4" />
             </span>
           </div>
@@ -644,6 +672,8 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
         isOpen={brochureModalOpen}
         onClose={() => setBrochureModalOpen(false)}
       />
+
+      <StickyContactBar listing={listing} onOpenSubscriptionModal={() => setSubModalOpen(true)} />
 
       {comparisonModalOpen && (
         <PropertyComparisonModal

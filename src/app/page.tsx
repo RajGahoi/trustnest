@@ -21,11 +21,10 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [activePropertyTab, setActivePropertyTab] = useState<'ALL' | 'COMMERCIAL' | 'AGRICULTURAL' | 'INDUSTRIAL' | 'PLOTS' | 'RESIDENTIAL' | 'PG'>('ALL');
 
   const listings = store.getPublishedListings();
-  const cityCounts = store.getCitiesWithCounts();
-  const headlineLines = [t('heroLine1'), t('heroLine2')];
 
   // Filter listings for the Real Estate showcase
-  const displayedListings = listings.filter(l => {
+  const HOME_LISTING_LIMIT = 3;
+  const allMatchingListings = listings.filter(l => {
     if (activePropertyTab === 'ALL') return true;
     const cat = (l.attributes?.propertyCategory || '').toUpperCase();
     const type = (l.attributes?.propertyType || '').toLowerCase();
@@ -51,6 +50,7 @@ export const HomePage: React.FC<HomePageProps> = ({
     }
     return true;
   });
+  const displayedListings = allMatchingListings.slice(0, HOME_LISTING_LIMIT);
 
 
   // 6 Primary Real Estate Categories (replacing old classifieds)
@@ -112,7 +112,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   ];
 
   return (
-    <div className="space-y-12 pb-16">
+    <div className="space-y-8 pb-12">
       {/* 1. 99ACRES HERO PANORAMA BILLBOARD CAROUSEL & OVERLAPPING SEARCH CONSOLE */}
       <section className="pt-20 sm:pt-24">
         <NinetyNineAcresBillboardHero
@@ -121,18 +121,6 @@ export const HomePage: React.FC<HomePageProps> = ({
           }}
           onNavigate={onNavigate}
         />
-      </section>
-
-      {/* Trust summary */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6">
-        <div className="rounded-2xl border border-navy-900/10 bg-white p-5 shadow-sm">
-          <h2 className="text-xl font-bold text-navy-900">{headlineLines.join(' ')}</h2>
-          <p className="mt-1 text-sm text-navy-700">Browse property listings, compare details and contact the listing owner.</p>
-          <div className="mt-3 flex flex-wrap gap-2 text-xs text-navy-700">
-            <span className="rounded-full bg-cream-100 px-3 py-1">{listings.length} listings</span>
-            <span className="rounded-full bg-cream-100 px-3 py-1">{cityCounts.length} cities</span>
-          </div>
-        </div>
       </section>
 
       {/* 2. REAL ESTATE CATEGORY DISCOVERY RAILS */}
@@ -164,7 +152,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => {
                   onNavigate(`search?category=${encodeURIComponent(String(cat.tab).toLowerCase())}`);
                 }}
-                className="group relative aspect-[3/4] rounded-2xl overflow-hidden cursor-pointer border border-navy-900/10 shadow-xs hover:shadow-lg transition-all card-hover-lift flex flex-col justify-between p-4"
+                className="group relative aspect-[4/5] sm:aspect-[3/4] rounded-2xl overflow-hidden cursor-pointer border border-navy-900/10 shadow-xs hover:shadow-lg transition-all card-hover-lift flex flex-col justify-between p-4"
               >
                 <img
                   src={cat.image}

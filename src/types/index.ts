@@ -156,6 +156,8 @@ export interface GranularVerificationChecklist {
 }
 
 export interface Listing {
+  /** Admin-approved badges (server-authoritative). When present they override client-side guesses. */
+  badges?: { rera: boolean; owner: boolean; zeroBrokerage: boolean };
   id: string;
   slug: string;
   title: string;

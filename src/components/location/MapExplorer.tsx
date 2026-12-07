@@ -104,7 +104,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         <rect width="100%" height="100%" fill="url(#majorGrid)" />
 
         {/* Metro line arterial curves */}
-        <path d="M 0 350 Q 250 280 500 320 T 1000 240" fill="none" stroke="#10B981" strokeWidth="3" strokeDasharray="6 4" opacity="0.4" />
+        <path d="M 0 350 Q 250 280 500 320 T 1000 240" fill="none" stroke="#266580" strokeWidth="3" strokeDasharray="6 4" opacity="0.4" />
         <path d="M 200 0 Q 300 300 450 600" fill="none" stroke="#F79A00" strokeWidth="2.5" opacity="0.3" />
       </svg>
 

@@ -250,6 +250,70 @@ export const PostWizardPage: React.FC<PostWizardProps> = ({ onSuccess, onCancel 
                   </div>
                 ))}
               </div>
+
+              {/* Property features (shown on cards + detail page) */}
+              <div className="mt-6 pt-5 border-t border-navy-900/10">
+                <h3 className="text-sm font-extrabold text-navy-900 mb-3">Property features</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {([['bedrooms','Bedrooms'],['bathrooms','Bathrooms'],['balconies','Balconies'],['carpetArea','Carpet area (sq.ft)']] as const).map(([key, label]) => (
+                    <div key={key}>
+                      <label className="block text-xs font-semibold text-navy-700 mb-1">{label}</label>
+                      <input type="number" min={0} value={dynamicAttrs[key] ?? ''} onChange={e => handleAttrChange(key, e.target.value === '' ? '' : Number(e.target.value))}
+                        className="w-full px-3.5 py-2.5 bg-cream-50 border border-navy-900/15 rounded-xl text-xs font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                    </div>
+                  ))}
+                  <div>
+                    <label className="block text-xs font-semibold text-navy-700 mb-1">Facing</label>
+                    <select value={dynamicAttrs.facing || ''} onChange={e => handleAttrChange('facing', e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-cream-50 border border-navy-900/15 rounded-xl text-xs font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                      <option value="">Not specified</option>
+                      {['East','West','North','South','North-East','North-West','South-East','South-West'].map(f => <option key={f} value={`${f} facing`}>{f}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-navy-700 mb-1">Availability</label>
+                    <select value={dynamicAttrs.availability || ''} onChange={e => handleAttrChange('availability', e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-cream-50 border border-navy-900/15 rounded-xl text-xs font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                      <option value="">Not specified</option>
+                      {['Ready to move','Under construction','Available from next month'].map(a => <option key={a} value={a}>{a}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-navy-700 mb-1">Road width (ft)</label>
+                    <input type="text" value={dynamicAttrs.roadWidth || ''} onChange={e => handleAttrChange('roadWidth', e.target.value)} placeholder="e.g. 40 ft"
+                      className="w-full px-3.5 py-2.5 bg-cream-50 border border-navy-900/15 rounded-xl text-xs font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                  </div>
+                  <label className="flex items-end gap-2 pb-2.5 text-xs font-semibold text-navy-700 cursor-pointer">
+                    <input type="checkbox" checked={Boolean(dynamicAttrs.roadFacing)} onChange={e => handleAttrChange('roadFacing', e.target.checked)} className="accent-orange-500 w-4 h-4" />
+                    Road facing
+                  </label>
+                </div>
+                <label className="block text-xs font-semibold text-navy-700 mt-4 mb-2">Amenities</label>
+                <div className="flex flex-wrap gap-2">
+                  {['Lift','Power backup','Parking','Gym','Swimming pool','Security','Park','Clubhouse','Water supply','Gated society'].map(a => {
+                    const on = Array.isArray(dynamicAttrs.amenities) && dynamicAttrs.amenities.includes(a);
+                    return (
+                      <button key={a} type="button" aria-pressed={on}
+                        onClick={() => handleAttrChange('amenities', on ? dynamicAttrs.amenities.filter((x: string) => x !== a) : [...(dynamicAttrs.amenities || []), a])}
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer transition-colors ${on ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-navy-800 border-navy-900/15 hover:border-orange-500'}`}>
+                        {a}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-navy-700 mb-1">RERA registration number (optional)</label>
+                    <input type="text" value={dynamicAttrs.reraId || ''} onChange={e => handleAttrChange('reraId', e.target.value.trim())} placeholder="As shown on your state RERA certificate"
+                      className="w-full px-3.5 py-2.5 bg-cream-50 border border-navy-900/15 rounded-xl text-xs font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                  </div>
+                  <label className="flex items-end gap-2 pb-2.5 text-xs font-semibold text-navy-700 cursor-pointer">
+                    <input type="checkbox" checked={Boolean(dynamicAttrs.zeroBrokerage)} onChange={e => handleAttrChange('zeroBrokerage', e.target.checked)} className="accent-orange-500 w-4 h-4" />
+                    I charge no brokerage (our team will check)
+                  </label>
+                </div>
+                <p className="mt-3 text-[11px] text-navy-600">RERA Verified, Owner Verified and Zero Brokerage tags are never self-declared: they appear only after our team verifies your documents.</p>
+              </div>
             </div>
           </div>
 

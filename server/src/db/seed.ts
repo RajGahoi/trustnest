@@ -4,9 +4,9 @@ import { getDatabase } from './connection.js';
 import { runMigrations } from './migrate.js';
 import { CATEGORIES, INITIAL_LISTINGS, VENDOR_ORGANIZATIONS, MOCK_AUDIT_LOGS, MOCK_CONVERSATIONS } from '../../../src/mock/data.js';
 
-export function seedDatabase(): void {
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('Database seeding is disabled in production.');
+export function seedDatabase(options: { demo?: boolean } = {}): void {
+  if (process.env.NODE_ENV === 'production' && options.demo !== false && process.env.SEED_DEMO_DATA !== 'true') {
+    throw new Error('Demo seeding is disabled in production (set SEED_DEMO_DATA=true to allow it).');
   }
   runMigrations();
   const db = getDatabase();
@@ -32,6 +32,11 @@ export function seedDatabase(): void {
     );
   }
   console.log(`[Seed] Seeded ${CATEGORIES.length} categories.`);
+
+  if (options.demo === false) {
+    console.log('[Seed] Seeded categories only (no demo listings, vendors, messages or accounts).');
+    return;
+  }
 
   // 2. Seed Default Accounts
   const salt = bcrypt.genSaltSync(10);

@@ -48,7 +48,7 @@ export const SavedSearchesModal: React.FC<SavedSearchesModalProps> = ({
           Your Saved Criteria ({savedSearches.length})
         </h3>
         <p className="text-xs text-navy-700 mb-4">
-          Receive automated email and in-app alerts whenever new verified listings match your parameters.
+          Signed-in users get an email digest when new listings match a saved search (needs email delivery switched on by the site owner).
         </p>
 
         <div className="flex-1 overflow-y-auto space-y-3 pr-1">

@@ -26,12 +26,14 @@ class ApiService {
   private currentUser: AuthUser | null = null;
 
   constructor() {
-    this.token = localStorage.getItem('trustnest_jwt_token');
-    const savedUser = localStorage.getItem('trustnest_auth_user');
-    if (savedUser) {
-      try {
-        this.currentUser = JSON.parse(savedUser);
-      } catch (e) {}
+    if (typeof localStorage !== 'undefined') {
+      this.token = localStorage.getItem('trustnest_jwt_token');
+      const savedUser = localStorage.getItem('trustnest_auth_user');
+      if (savedUser) {
+        try {
+          this.currentUser = JSON.parse(savedUser);
+        } catch (e) {}
+      }
     }
   }
 
@@ -170,6 +172,58 @@ class ApiService {
 
   public async getListing(idOrSlug: string): Promise<Listing> {
     return this.request<Listing>(`/listings/${idOrSlug}`);
+  }
+
+  public async getPage(slug: string): Promise<{ slug: string; title: string; body: string; updatedAt: string }> {
+    return this.request(`/pages/${encodeURIComponent(slug)}`);
+  }
+
+  public async adminListPages(): Promise<{ slug: string; title: string; body: string; published: number; updatedBy: string; updatedAt: string }[]> {
+    return this.request('/admin/pages');
+  }
+
+  public async adminSavePage(slug: string, title: string, body: string, published: boolean): Promise<void> {
+    await this.request(`/admin/pages/${encodeURIComponent(slug)}`, { method: 'PUT', body: JSON.stringify({ title, body, published }) });
+  }
+
+  public async listUsers(): Promise<{ id: string; email: string; name: string; role: string; verifiedStatus: string }[]> {
+    return this.request('/admin/users');
+  }
+
+  public async setUserRole(userId: string, role: 'ADMIN' | 'MODERATOR' | 'USER'): Promise<void> {
+    await this.request('/admin/users/role', { method: 'POST', body: JSON.stringify({ userId, role }) });
+  }
+
+  public async getBadgeQueue(): Promise<any[]> {
+    return this.request('/admin/badges');
+  }
+
+  public async decideBadge(listingId: string, badge: string, status: 'APPROVED' | 'REJECTED' | 'REVOKED', evidenceNote: string): Promise<any> {
+    return this.request('/admin/badges/decide', { method: 'POST', body: JSON.stringify({ listingId, badge, status, evidenceNote }) });
+  }
+
+  public async listSavedSearches(): Promise<{ id: string; name: string; filters: Record<string, unknown>; emailAlerts: boolean }[]> {
+    return this.request('/saved-searches');
+  }
+
+  public async createSavedSearch(name: string, filters: Record<string, unknown>, emailAlerts = true): Promise<{ id: string }> {
+    return this.request('/saved-searches', { method: 'POST', body: JSON.stringify({ name, filters, emailAlerts }) });
+  }
+
+  public async deleteSavedSearch(id: string): Promise<void> {
+    await this.request(`/saved-searches/${id}`, { method: 'DELETE' });
+  }
+
+  public async getMySubscriptions(): Promise<{ active: { id: string; planId: string; expiresAt: string }[]; revealAllowance: number; paymentsEnabled: boolean }> {
+    return this.request('/subscriptions/me');
+  }
+
+  public async checkoutPlan(planId: string): Promise<{ subscriptionId: string; status: string; requiresPayment: boolean; amountINR?: number; provider?: string; providerRef?: string; razorpayKeyId?: string; planName?: string }> {
+    return this.request('/subscriptions/checkout', { method: 'POST', body: JSON.stringify({ planId }) });
+  }
+
+  public async confirmPlan(subscriptionId: string, payment?: { razorpay_payment_id: string; razorpay_signature: string }): Promise<{ status: string; expiresAt: string }> {
+    return this.request('/subscriptions/confirm', { method: 'POST', body: JSON.stringify({ subscriptionId, ...payment }) });
   }
 
   public async revealListingContact(id: string): Promise<{ sellerPhone: string; sellerEmail: string; revealsRemaining: number }> {

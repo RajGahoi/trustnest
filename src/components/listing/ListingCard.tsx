@@ -89,7 +89,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Contact details could not be loaded.';
       setContactError(message);
-      if (message.includes('3 free monthly contact reveals')) onOpenSubscriptionModal?.();
+      if (message.includes('free monthly contact reveals')) onOpenSubscriptionModal?.();
     }
   };
 
@@ -106,9 +106,9 @@ export const ListingCard: React.FC<ListingCardProps> = ({
     return pills.slice(0, 3);
   };
 
-  const isRera = Boolean(listing.verificationChecks?.reraVerified && listing.propertyDetails?.reraId && listing.propertyDetails.reraApproved);
-  const ownerVerified = Boolean(listing.sellerVerified && listing.verificationChecks?.identityChecked && listing.verificationChecks?.phoneVerified);
-  const zeroBrokerage = listing.attributes?.zeroBrokerage === true && listing.attributes?.brokerageVerified === true;
+  const isRera = listing.badges ? listing.badges.rera : Boolean(listing.verificationChecks?.reraVerified && listing.propertyDetails?.reraId && listing.propertyDetails.reraApproved);
+  const ownerVerified = listing.badges ? listing.badges.owner : Boolean(listing.sellerVerified && listing.verificationChecks?.identityChecked && listing.verificationChecks?.phoneVerified);
+  const zeroBrokerage = listing.badges ? listing.badges.zeroBrokerage : (listing.attributes?.zeroBrokerage === true && listing.attributes?.brokerageVerified === true);
   const roadWidth = listing.attributes.roadWidth || listing.propertyDetails?.roadWidth;
 
   // ========================================================
@@ -117,12 +117,12 @@ export const ListingCard: React.FC<ListingCardProps> = ({
   if (layout === 'horizontal' || layout === 'magicbricks') {
     return (
       <div
-        className={`bg-white rounded-2xl border ${isCompared ? 'border-[#D92228] ring-2 ring-red-100' : 'border-gray-200'
+        className={`bg-white rounded-2xl border ${isCompared ? 'border-[#B86E00] ring-2 ring-red-100' : 'border-gray-200'
           } shadow-xs hover:shadow-lg transition-all duration-300 p-4 sm:p-5 flex flex-col md:flex-row gap-5 relative group text-left`}
       >
         {/* Left Side: Photo with Carousel & Badges */}
         <div className="w-full md:w-[280px] lg:w-[310px] shrink-0 relative aspect-[4/3] rounded-xl overflow-hidden bg-gray-100">
-          <img
+          <img loading="lazy" decoding="async"
             src={listing.images[currentImageIdx] || listing.images[0]}
             alt={listing.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 cursor-pointer"
@@ -190,7 +190,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
                     e.preventDefault();
                     onOpenListing(listing);
                   }}
-                  className="font-display text-base sm:text-lg font-bold text-gray-900 hover:text-[#D92228] transition-colors line-clamp-1 cursor-pointer"
+                  className="font-display text-base sm:text-lg font-bold text-gray-900 hover:text-[#8A5300] transition-colors line-clamp-1 cursor-pointer"
                 >
                   {listing.title}
                 </a>
@@ -292,7 +292,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
               <button
                 type="button"
                 onClick={handleRevealPhone}
-                className="px-4 py-2 rounded-xl border-2 border-[#D92228] text-[#D92228] hover:bg-red-50 text-xs font-bold transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl border-2 border-[#B86E00] text-[#8A5300] hover:bg-red-50 text-xs font-bold transition-colors cursor-pointer"
               >
                 {phoneRevealed ? (
                   <span className="font-mono">{revealedPhone}</span>
@@ -310,7 +310,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
                   e.preventDefault();
                   onOpenListing(listing);
                 }}
-                className="px-5 py-2 rounded-xl bg-[#D92228] hover:bg-[#B7181D] text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-[#B86E00] hover:bg-[#8A5300] text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
               >
                 Contact Owner
               </button>
@@ -451,7 +451,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
         <div>
           {/* Title */}
-          <h3 className="text-base font-extrabold text-navy-950 line-clamp-1 leading-snug group-hover:text-[#D92228] transition-colors mb-1">
+          <h3 className="text-base font-extrabold text-navy-950 line-clamp-1 leading-snug group-hover:text-[#8A5300] transition-colors mb-1">
             {listing.title}
           </h3>
 
@@ -525,7 +525,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
               <button
                 type="button"
                 onClick={handleRevealPhone}
-                className="w-full py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-between transition-all cursor-pointer shadow-xs bg-[#D92228] hover:bg-[#BF1E23] text-white shadow-red-600/20"
+                className="w-full py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-between transition-all cursor-pointer shadow-xs bg-[#B86E00] hover:bg-[#8A5300] text-white shadow-red-600/20"
               >
                 <div className="flex items-center gap-1.5">
                   <Phone className="w-3.5 h-3.5 text-orange-400" />
@@ -541,7 +541,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
           {/* Quick View & Detail Buttons */}
           <div className="flex items-center justify-between text-xs text-navy-700 pt-1">
             <div className="flex items-center gap-2 truncate max-w-[150px]">
-              <img
+              <img loading="lazy" decoding="async"
                 src={listing.sellerAvatar}
                 alt={listing.sellerName}
                 className="w-5 h-5 rounded-full object-cover border border-navy-900/10"

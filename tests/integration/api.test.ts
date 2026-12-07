@@ -105,7 +105,10 @@ describe('TrustNest API End-to-End Integration Suite', () => {
     expect(res.status).toBe(201);
     expect(res.body.success).toBe(true);
     expect(res.body.data.id).toBeDefined();
-    expect(res.body.data.trustScore.overallScore).toBeGreaterThanOrEqual(80);
+    // No document has been reviewed yet, so the score must NOT claim high trust (it used to, because the server auto-marked a default document VERIFIED).
+    expect(res.body.data.trustScore.overallScore).toBeGreaterThan(0);
+    expect(res.body.data.trustScore.overallScore).toBeLessThan(80);
+    expect(res.body.data.sellerVerified).toBe(false);
     createdListingId = res.body.data.id;
   });
 

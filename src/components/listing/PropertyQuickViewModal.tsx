@@ -57,7 +57,7 @@ export const PropertyQuickViewModal: React.FC<PropertyQuickViewModalProps> = ({
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Contact details could not be loaded.';
       setContactError(message);
-      if (message.includes('3 free monthly contact reveals')) onOpenSubscriptionModal?.();
+      if (message.includes('free monthly contact reveals')) onOpenSubscriptionModal?.();
     }
   };
 
@@ -314,7 +314,7 @@ export const PropertyQuickViewModal: React.FC<PropertyQuickViewModalProps> = ({
               <button
                 type="button"
                 onClick={() => setBrochureModalOpen(true)}
-                className="w-full sm:w-auto px-4 py-3 bg-white hover:bg-red-50 text-[#D92228] border-2 border-[#D92228] rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-98"
+                className="w-full sm:w-auto px-4 py-3 bg-white hover:bg-red-50 text-[#8A5300] border-2 border-[#B86E00] rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-98"
                 title="Download Official PDF Factsheet & RERA Blueprint"
               >
                 <Download className="w-4 h-4" />
