@@ -20,6 +20,12 @@ async function bootstrap() {
       seedDatabase({ demo });
     }
 
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    if (adminEmail) {
+      const updated = db.prepare("UPDATE users SET role = 'ADMIN' WHERE lower(email) = ? AND role != 'ADMIN'").run(adminEmail);
+      if (updated.changes > 0) console.log(`[Bootstrap] Promoted ${adminEmail} to ADMIN`);
+    }
+
     // 3. Start server
     // Hourly saved-search digest (no-op unless SMTP is configured)
     setInterval(() => { SavedSearchService.runAlerts().catch(err => console.error('[alerts] failed:', err)); }, 60 * 60 * 1000).unref();
