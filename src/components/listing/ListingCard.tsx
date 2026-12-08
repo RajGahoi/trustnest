@@ -127,6 +127,13 @@ export const ListingCard: React.FC<ListingCardProps> = ({
             alt={listing.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 cursor-pointer"
             onClick={() => onOpenListing(listing)}
+            onError={(e) => {
+              const target = e.currentTarget;
+              if (!target.dataset.fallback) {
+                target.dataset.fallback = '1';
+                target.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23f3efe6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%230f2537" font-family="sans-serif" font-size="20" font-weight="bold">TrustNest Verified Listing</text></svg>';
+              }
+            }}
           />
 
           {/* 6+ Photos Badge */}
@@ -396,6 +403,13 @@ export const ListingCard: React.FC<ListingCardProps> = ({
           alt={listing.title}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           loading="lazy"
+          onError={(e) => {
+            const target = e.currentTarget;
+            if (!target.dataset.fallback) {
+              target.dataset.fallback = '1';
+              target.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23f3efe6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%230f2537" font-family="sans-serif" font-size="20" font-weight="bold">TrustNest Verified Listing</text></svg>';
+            }
+          }}
         />
 
         {/* Overlay gradient */}
