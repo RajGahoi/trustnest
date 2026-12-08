@@ -173,7 +173,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           scrolled ? 'glass-nav py-3 border-b border-navy-900/10 shadow-sm' : 'bg-transparent py-5'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
           {/* Brand Logo & 99acres Location Dropdown */}
           <div className="flex items-center gap-2 sm:gap-3">
             <a
@@ -238,7 +238,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden 2xl:flex whitespace-nowrap items-center gap-1 text-sm font-semibold text-navy-900">
+          <nav className="hidden 2xl:flex min-w-0 overflow-hidden whitespace-nowrap items-center gap-1 text-sm font-semibold text-navy-900">
             {navLinks.map(link => {
               const active = isLinkActive(link);
               return (
