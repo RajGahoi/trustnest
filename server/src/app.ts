@@ -75,6 +75,18 @@ app.use('/api/v1/saved-searches', savedSearchRouter);
 app.use('/api/v1/pages', pagesRouter);
 app.use('/seo', seoRouter);
 
+import path from 'node:path';
+import fs from 'node:fs';
+
+// Serve built frontend (dist/) when present (e.g. Railway / Docker production)
+const distDir = path.resolve(process.cwd(), 'dist');
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir, { maxAge: '1d' }));
+  app.get(/^(?!\/api\/|\/uploads\/|\/seo\/).*/, (_req, res) => {
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
+
 // 404 & Centralized Error Handler
 app.use(notFoundHandler);
 app.use(errorHandler);
