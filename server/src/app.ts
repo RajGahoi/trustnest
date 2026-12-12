@@ -81,6 +81,7 @@ import fs from 'node:fs';
 // Serve built frontend (dist/) when present (e.g. Railway / Docker production)
 const distDir = path.resolve(process.cwd(), 'dist');
 if (fs.existsSync(distDir)) {
+  app.use('/trustnest', express.static(distDir, { maxAge: '1d' }));
   app.use(express.static(distDir, { maxAge: '1d' }));
   app.get(/^(?!\/api\/|\/uploads\/|\/seo\/).*/, (_req, res) => {
     res.sendFile(path.join(distDir, 'index.html'));
