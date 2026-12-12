@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => {
   let apiOrigin = '';
   try { if (env.VITE_API_BASE_URL) apiOrigin = new URL(env.VITE_API_BASE_URL).origin; } catch { /* ignore bad URL */ }
   return {
-  base: '/trustnest/',
+  base: './',
   plugins: [react(), cspPlugin(apiOrigin)],
   build: {
     rollupOptions: {
