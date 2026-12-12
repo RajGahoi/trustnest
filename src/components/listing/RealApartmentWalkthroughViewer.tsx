@@ -59,7 +59,7 @@ const APARTMENT_SHOWCASES: ApartmentShowcase[] = [
         name: 'Living & Dining Room',
         hindiName: 'लिविंग व डाइनिंग हॉल',
         icon: '🛋️',
-        imageDay: 'chirantani-apartment.jpg',
+        imageDay: './chirantani-apartment.jpg',
         imageEvening: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1400&q=85',
         dimensions: '16 ft × 13 ft',
         areaSqft: 208,

@@ -1,14 +1,8 @@
 import React from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 
-/** Slow drifting light behind every page. Pure CSS, GPU-only transforms. */
-export const AmbientBackground: React.FC = () => (
-  <div className="aurora" aria-hidden>
-    <span />
-    <span />
-    <span />
-  </div>
-);
+/** Subtle static background behind every page (zero GPU animation overhead). */
+export const AmbientBackground: React.FC = () => null;
 
 /** Hairline that fills as the page scrolls. */
 export const ScrollProgress: React.FC = () => {

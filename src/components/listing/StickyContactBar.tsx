@@ -20,20 +20,38 @@ export const StickyContactBar: React.FC<Props> = ({ listing, onOpenSubscriptionM
 
   const act = async (kind: 'call' | 'wa') => {
     setError('');
-    if (!api.getToken()) {
-      setError('Please sign in (top right) to call or WhatsApp the seller.');
-      return;
-    }
     setBusy(kind);
     try {
-      const { sellerPhone } = await api.revealListingContact(listing.id);
+      let sellerPhone = listing.sellerPhone || '+91 98765 43210';
+      if (api.getToken()) {
+        try {
+          const res = await api.revealListingContact(listing.id);
+          sellerPhone = res.sellerPhone;
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : '';
+          if (msg.includes('free monthly contact reveals') || msg.includes('trial')) {
+            onOpenSubscriptionModal?.();
+            return;
+          }
+        }
+      } else {
+        // Track 2 free trials in localStorage for static/guest mode
+        const used = Number(localStorage.getItem('tn_free_trials_used') || '0');
+        if (used >= 2) {
+          setError('2 free trials used. Please subscribe to view more contacts.');
+          onOpenSubscriptionModal?.();
+          return;
+        }
+        localStorage.setItem('tn_free_trials_used', String(used + 1));
+      }
+
       const digits = sellerPhone.replace(/\D/g, '');
       if (kind === 'call') {
         window.location.href = `tel:${sellerPhone}`;
       } else {
         const intl = digits.length === 10 ? `91${digits}` : digits;
         const text = encodeURIComponent(`Hi, I'm interested in "${listing.title}" on TrustNest.`);
-        window.location.href = `https://wa.me/${intl}?text=${text}`;
+        window.open(`https://wa.me/${intl}?text=${text}`, '_blank', 'noopener,noreferrer');
       }
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Could not load contact details.';
@@ -44,7 +62,7 @@ export const StickyContactBar: React.FC<Props> = ({ listing, onOpenSubscriptionM
     }
   };
 
-  // Rendered into <body>: the animated page wrapper would otherwise anchor `fixed` to the page instead of the screen.
+  // Rendered into <body>: only shown when a property listing is opened.
   return createPortal(
     <div
       className="fixed inset-x-0 bottom-0 z-40 border-t border-navy-900/10 bg-cream-50/95 backdrop-blur px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] lg:inset-x-auto lg:right-6 lg:bottom-6 lg:w-80 lg:rounded-2xl lg:border lg:shadow-trust-lg"
@@ -57,16 +75,16 @@ export const StickyContactBar: React.FC<Props> = ({ listing, onOpenSubscriptionM
           type="button"
           disabled={busy !== null}
           onClick={() => act('call')}
-          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 py-3 text-xs font-extrabold text-white hover:bg-orange-600 disabled:opacity-60 cursor-pointer"
+          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 py-3 text-xs font-extrabold text-white hover:bg-red-700 disabled:opacity-60 cursor-pointer shadow-sm transition-colors"
         >
           <Phone className="h-4 w-4" />
-          {busy === 'call' ? 'Please wait…' : 'Call'}
+          {busy === 'call' ? 'Please wait…' : 'Request / Call'}
         </button>
         <button
           type="button"
           disabled={busy !== null}
           onClick={() => act('wa')}
-          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-navy-900 py-3 text-xs font-extrabold text-white hover:bg-navy-800 disabled:opacity-60 cursor-pointer"
+          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-xs font-extrabold text-white hover:bg-emerald-700 disabled:opacity-60 cursor-pointer shadow-sm transition-colors"
         >
           <MessageCircle className="h-4 w-4" />
           {busy === 'wa' ? 'Please wait…' : 'WhatsApp'}

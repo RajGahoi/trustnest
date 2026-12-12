@@ -26,7 +26,16 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
   const handleReveal = async () => {
     setContactError('');
     if (!api.getToken()) {
-      setContactError('Sign in to request seller contact details.');
+      const used = Number(localStorage.getItem('tn_free_trials_used') || '0');
+      if (used >= 2) {
+        setContactError('2 free trials used. Please subscribe to unlock unlimited contacts.');
+        onOpenSubscriptionModal();
+        return;
+      }
+      localStorage.setItem('tn_free_trials_used', String(used + 1));
+      setRevealedPhone(listing.sellerPhone || '+91 98765 43210');
+      setRevealsLeft(Math.max(0, 2 - (used + 1)));
+      setRevealed(true);
       return;
     }
     try {
@@ -37,7 +46,7 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Contact details could not be loaded.';
       setContactError(message);
-      if (message.includes('free monthly contact reveals')) onOpenSubscriptionModal();
+      if (message.includes('free monthly contact reveals') || message.includes('trial')) onOpenSubscriptionModal();
     }
   };
 

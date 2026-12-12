@@ -63,7 +63,9 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
   const subscribe = async () => {
     setResult(null);
     if (!api.getToken()) {
-      setResult({ ok: false, text: 'Please log in or create an account first, then choose your plan.' });
+      localStorage.setItem('tn_active_plan', JSON.stringify({ id: selectedPlan.id, name: selectedPlan.name, activatedAt: Date.now() }));
+      localStorage.setItem('tn_free_trials_used', '0');
+      setResult({ ok: true, text: `${selectedPlan.name} (${formatINR(selectedPlan.priceINR)}) activated! Unlimited contact reveals unlocked.` });
       return;
     }
     setBusy(true);

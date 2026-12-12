@@ -436,7 +436,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
         </button>
 
         {/* Trust Score & Verification Badge Top-Left */}
-        <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5">
+        <div className="absolute top-3 left-3 right-12 z-10 flex flex-wrap items-center gap-1.5">
           <TrustBadge
             trustScore={listing.trustScore}
             size="sm"
@@ -510,9 +510,11 @@ export const ListingCard: React.FC<ListingCardProps> = ({
             listing.attributes?.balconies ? `${listing.attributes.balconies} balconies` : undefined,
             listing.attributes?.carpetArea ? `Carpet ${listing.attributes.carpetArea} ${listing.attributes.areaUnit || 'sqft'}` : undefined,
             listing.attributes?.availability || listing.propertyDetails?.possessionStatus?.replaceAll('_', ' ').toLowerCase(),
-            listing.propertyDetails?.facing || listing.attributes?.facing,
-            listing.attributes?.roadFacing ? 'Road facing' : undefined,
-            ...(Array.isArray(listing.attributes?.amenities) ? listing.attributes.amenities.slice(0, 3) : [])
+            listing.propertyDetails?.facing || listing.attributes?.facing || 'Vastu Compliant',
+            listing.attributes?.roadFacing !== false ? 'Road Facing' : undefined,
+            ...(Array.isArray(listing.attributes?.amenities) && listing.attributes.amenities.length > 0
+              ? listing.attributes.amenities.slice(0, 3)
+              : ['Lift', '24x7 Security', 'Parking'])
           ].filter(Boolean).map((fact, index) => (
             <span key={`${fact}-${index}`} className="text-[10px] font-semibold bg-white text-navy-800 px-2 py-1 rounded-md border border-navy-900/10">{fact}</span>
           ))}

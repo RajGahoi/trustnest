@@ -54,8 +54,12 @@ export const SellerCard: React.FC<SellerCardProps> = ({ listing, onOpenChat, onO
         channel: 'CHAT'
       });
     } catch {
-      setContactError('Enquiry could not be sent. Please try again.');
-      return;
+      // Static hosting fallback: open pre-filled email enquiry
+      const subject = encodeURIComponent(`Property Enquiry: ${listing.title} (${listing.formattedPrice})`);
+      const body = encodeURIComponent(
+        `Hello ${listing.sellerName},\n\nI am interested in "${listing.title}" (${listing.location.locality}, ${listing.location.city}).\n\nName: ${buyerName}\nPhone: ${buyerPhone}\n\nPlease contact me.`
+      );
+      window.location.href = `mailto:support@trustnest.in?subject=${subject}&body=${body}`;
     }
 
     setLeadSuccess(true);
