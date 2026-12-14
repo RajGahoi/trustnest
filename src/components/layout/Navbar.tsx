@@ -214,14 +214,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       {!currentRoute.startsWith('listing') && (
-      <div className="fixed bottom-4 right-4 z-40 flex flex-col gap-2 sm:bottom-6 sm:right-6" aria-label="Contact TrustNest">
-        <a href="tel:+919876543210" className="flex items-center gap-2 rounded-full bg-navy-900 px-4 py-3 text-xs font-bold text-white shadow-lg" aria-label="Request a call from TrustNest">
-          <Phone className="h-4 w-4" /> Request call
-        </a>
-        <a href="https://wa.me/919876543210?text=Hi%20TrustNest%2C%20I%20would%20like%20to%20enquire%20about%20a%20property." target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-full bg-trust-green px-4 py-3 text-xs font-bold text-white shadow-lg" aria-label="Start a TrustNest WhatsApp enquiry">
-          <MessageCircle className="h-4 w-4" /> WhatsApp enquiry
-        </a>
-      </div>
+
       )}
       <header
         style={{ transform: hidden ? 'translateY(-110%)' : 'translateY(0)', transition: 'transform 0.5s cubic-bezier(0.16,1,0.3,1), padding 0.3s, background 0.3s' }}
