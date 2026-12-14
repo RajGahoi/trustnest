@@ -35,7 +35,8 @@ app.use(
       // Allow requests with no origin (like mobile apps, curl, postman)
       if (!origin) return callback(null, true);
       const isLocalDevelopmentOrigin = config.nodeEnv !== 'production' && origin.startsWith('http://localhost:');
-      if (config.corsOrigins.includes(origin) || isLocalDevelopmentOrigin) {
+      const isRailwayOrigin = origin.endsWith('.up.railway.app');
+      if (config.corsOrigins.includes(origin) || isLocalDevelopmentOrigin || isRailwayOrigin) {
         return callback(null, true);
       }
       return callback(new Error('Origin not allowed by CORS.'));
