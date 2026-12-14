@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ShieldCheck, Search, Heart, PlusCircle, UserCheck, Menu, X, MessageSquare, Briefcase, Settings, UserPlus, KeyRound, Scale, HelpCircle, Globe, MapPin, Phone, MessageCircle } from 'lucide-react';
+import { ShieldCheck, Search, Heart, PlusCircle, UserCheck, Menu, X, MessageSquare, Briefcase, Settings, UserPlus, KeyRound, Scale, HelpCircle, Globe, MapPin, Phone, MessageCircle, Eye, EyeOff } from 'lucide-react';
 import { store } from '../../mock/store';
 import { api } from '../../services/api';
 import type { UserRole, Listing } from '../../types';
@@ -29,6 +29,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [authUser, setAuthUser] = useState(api.getCurrentUser());
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showRegisterPassword, setShowRegisterPassword] = useState(false);
   const [loginMethod, setLoginMethod] = useState<'email' | 'phone'>('email');
   const [loginPhone, setLoginPhone] = useState('');
   const [otpSent, setOtpSent] = useState(false);
@@ -668,14 +670,24 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold text-navy-800 mb-1">Password</label>
-                      <input
-                        type="password"
-                        required
-                        placeholder="Your password"
-                        value={loginPassword}
-                        onChange={e => setLoginPassword(e.target.value)}
-                        className="w-full px-3.5 py-2.5 bg-white border border-navy-900/15 rounded-xl text-xs font-medium text-navy-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                      />
+                      <div className="relative">
+                        <input
+                          type={showLoginPassword ? 'text' : 'password'}
+                          required
+                          placeholder="Your password"
+                          value={loginPassword}
+                          onChange={e => setLoginPassword(e.target.value)}
+                          className="w-full px-3.5 py-2.5 pr-10 bg-white border border-navy-900/15 rounded-xl text-xs font-medium text-navy-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowLoginPassword(v => !v)}
+                          aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-navy-600 hover:text-navy-900 cursor-pointer"
+                        >
+                          {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
                     </div>
                     <button
                       type="submit"
