@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ShieldCheck, Search, Heart, PlusCircle, UserCheck, Menu, X, MessageSquare, Briefcase, Settings, UserPlus, KeyRound, Scale, HelpCircle, Globe, MapPin, Phone, MessageCircle, Eye, EyeOff } from 'lucide-react';
+import { ShieldCheck, Search, Heart, PlusCircle, UserCheck, Menu, X, MessageSquare, Briefcase, Settings, UserPlus, KeyRound, Scale, HelpCircle, Globe, MapPin, Eye, EyeOff } from 'lucide-react';
 import { store } from '../../mock/store';
 import { api } from '../../services/api';
 import type { UserRole, Listing } from '../../types';
