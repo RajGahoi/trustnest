@@ -212,9 +212,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      {!currentRoute.startsWith('listing') && (
-
-      )}
       <header
         style={{ transform: hidden ? 'translateY(-110%)' : 'translateY(0)', transition: 'transform 0.5s cubic-bezier(0.16,1,0.3,1), padding 0.3s, background 0.3s' }}
         className={`fixed top-0 left-0 right-0 z-40 ${
