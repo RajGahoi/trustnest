@@ -23,8 +23,8 @@ export const app = express();
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
-    // The API only returns JSON and uploaded images, so nothing on its responses may load or frame anything.
-    contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } }
+    // Frontend HTML carries its own CSP <meta> tag; disabling helmet CSP avoids blocking static assets
+    contentSecurityPolicy: false
   })
 );
 
