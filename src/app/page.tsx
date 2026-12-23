@@ -241,8 +241,9 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         {/* Keep the homepage light; search pages handle the complete, paginated inventory. */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {displayedListings.slice(0, 3).map(listing => (
+          {displayedListings.map(listing => (
             <ListingCard
+              hideContact
               key={listing.id}
               listing={listing}
               onOpenListing={onOpenListingDetail}

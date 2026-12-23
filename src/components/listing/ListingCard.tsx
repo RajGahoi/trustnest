@@ -8,6 +8,7 @@ import { useLanguage } from '../../domain/i18n/LanguageContext';
 import { LivePropertyDemoModal } from './LivePropertyDemoModal';
 
 interface ListingCardProps {
+  hideContact?: boolean;
   listing: Listing;
   onOpenListing: (listing: Listing) => void;
   onOpenTrustModal?: (listing: Listing) => void;
@@ -26,6 +27,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
   isCompared = false,
   onQuickView,
   onOpenSubscriptionModal,
+  hideContact = false,
   layout = 'grid'
 }) => {
   const { t } = useLanguage();
@@ -528,7 +530,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
         <div className="pt-3 border-t border-navy-900/10 space-y-2.5 relative z-10">
           {contactError && <p role="status" className="text-xs text-red-700">{contactError}</p>}
           {/* Protected Seller Phone Reveal Button */}
-          <div>
+          {!hideContact && <div>
             {phoneRevealed ? (
               <div className="w-full flex items-center justify-between bg-emerald-50 border border-emerald-500/30 rounded-xl px-3 py-2 text-xs">
                 <div className="flex items-center gap-2">
@@ -556,7 +558,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
 
               </button>
             )}
-          </div>
+          </div>}
 
           {/* Quick View & Detail Buttons */}
           <div className="flex items-center justify-between text-xs text-navy-700 pt-1">

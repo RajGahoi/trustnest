@@ -257,7 +257,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
                       </h2>
 
                       {/* Price Banner */}
-                      <div className="mt-2.5">
+                      {slideItem.startingPrice && <div className="mt-2.5">
                         <p className="text-[11px] font-semibold text-gray-200 uppercase tracking-widest drop-shadow">
                           {language === 'hi' ? 'शुरुआती कीमत' : 'STARTING PRICE AS'}
                         </p>
@@ -267,7 +267,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
                         >
                           {slideItem.startingPrice}
                         </p>
-                      </div>
+                      </div>}
 
                       {/* RERA Badge Pill */}
                     </div>
