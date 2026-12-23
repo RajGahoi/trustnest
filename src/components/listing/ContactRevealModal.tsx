@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Phone, Unlock, ShieldCheck, Sparkles, AlertCircle } from 'lucide-react';
 import type { Listing } from '../../types';
 import { api } from '../../services/api';
@@ -50,7 +51,7 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
     }
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-md">
       <div className="bg-cream-50 w-full max-w-md rounded-3xl p-6 border border-navy-900/15 shadow-2xl relative text-navy-900">
         <div className="flex items-center gap-2 text-orange-500 font-extrabold text-xs uppercase tracking-wider mb-1">
@@ -154,6 +155,7 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

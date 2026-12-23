@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Check, Sparkles } from 'lucide-react';
 import { BUYER_SUBSCRIPTION_PLANS, SELLER_SUBSCRIPTION_PLANS } from '../../domain/monetization/plans';
 import type { SubscriptionPlan } from '../../types';
@@ -91,7 +92,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
   if (!isOpen) return null;
   const currentPlans = audience === 'BUYER' ? BUYER_SUBSCRIPTION_PLANS : SELLER_SUBSCRIPTION_PLANS;
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-navy-950/80 backdrop-blur-md overflow-y-auto">
       <div className="bg-cream-50 w-full max-w-4xl rounded-3xl p-5 sm:p-8 border border-navy-900/15 shadow-2xl relative max-h-[94vh] overflow-y-auto text-navy-900 my-auto">
         <button type="button" onClick={onClose} className="absolute top-4 right-4 p-2 rounded-full hover:bg-cream-200 text-navy-900 cursor-pointer" aria-label="Close modal">
@@ -152,6 +153,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
           </p>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
