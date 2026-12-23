@@ -12,7 +12,7 @@ const configuredCorsOrigins = process.env.CORS_ORIGIN;
 if (nodeEnv === 'production' && !configuredCorsOrigins) {
   throw new Error('CORS_ORIGIN must list the allowed frontend origin(s) in production.');
 }
-if (nodeEnv === 'production' && process.env.PAYMENT_PROVIDER === 'mock') {
+if (nodeEnv !== 'test' && process.env.PAYMENT_PROVIDER === 'mock') {
   throw new Error('PAYMENT_PROVIDER=mock is not allowed in production.');
 }
 const databaseUrl = process.env.DATABASE_URL || '';
@@ -30,8 +30,16 @@ export const config = {
   dbClient: 'sqlite',
   databasePath: path.resolve(process.cwd(), process.env.DATABASE_PATH || 'data/trustnest.db'),
   uploadDir: path.resolve(process.cwd(), process.env.UPLOAD_DIR || 'uploads'),
-  razorpay: { keyId: process.env.RAZORPAY_KEY_ID || '', keySecret: process.env.RAZORPAY_KEY_SECRET || '' },
-  paymentProvider: (process.env.PAYMENT_PROVIDER || (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET ? 'razorpay' : nodeEnv === 'production' ? 'none' : 'mock')) as 'mock' | 'razorpay' | 'none',
+  googleClientId: process.env.GOOGLE_CLIENT_ID?.trim() || '',
+  twilio: {
+    key: process.env.TWILIO_API_KEY_SID || '',
+    secret: process.env.TWILIO_API_KEY_SECRET || '',
+    service: process.env.TWILIO_VERIFY_SERVICE_SID || '',
+  },
+  resendKey: process.env.RESEND_API_KEY || '',
+  enquiryInbox: process.env.ENQUIRY_TO?.trim() || '',
+  razorpay: { webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '', keyId: process.env.RAZORPAY_KEY_ID || '', keySecret: process.env.RAZORPAY_KEY_SECRET || '' },
+  paymentProvider: (process.env.PAYMENT_PROVIDER || (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET ? 'razorpay' : nodeEnv === 'test' ? 'mock' : 'none')) as 'mock' | 'razorpay' | 'none',
   smtp: {
     host: process.env.SMTP_HOST || '',
     port: parseInt(process.env.SMTP_PORT || '587', 10),

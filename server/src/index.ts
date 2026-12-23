@@ -1,4 +1,5 @@
 import { app } from './app.js';
+import { LeadService } from './services/lead.service.js';
 import { config } from './config/index.js';
 import { runMigrations } from './db/migrate.js';
 import { seedDatabase } from './db/seed.js';
@@ -20,13 +21,11 @@ async function bootstrap() {
       seedDatabase({ demo });
     }
 
-    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-    if (adminEmail) {
-      const updated = db.prepare("UPDATE users SET role = 'ADMIN' WHERE lower(email) = ? AND role != 'ADMIN'").run(adminEmail);
-      if (updated.changes > 0) console.log(`[Bootstrap] Promoted ${adminEmail} to ADMIN`);
-    }
-
+    // Administrator privileges are assigned explicitly with the make-admin command.
     // 3. Start server
+    const retry = () => LeadService.retryMail().catch(() => console.error('[mail] Could not check pending enquiries.'));
+    void retry();
+    setInterval(retry,60000).unref();
     // Hourly saved-search digest (no-op unless SMTP is configured)
     setInterval(() => { SavedSearchService.runAlerts().catch(err => console.error('[alerts] failed:', err)); }, 60 * 60 * 1000).unref();
     app.listen(config.port, () => {

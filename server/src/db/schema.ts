@@ -12,6 +12,15 @@ CREATE TABLE IF NOT EXISTS users (
   updated_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS external_identities (
+  provider TEXT NOT NULL, subject TEXT NOT NULL, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  PRIMARY KEY (provider, subject), UNIQUE (provider, user_id)
+);
+CREATE TABLE IF NOT EXISTS phone_challenges (
+  id TEXT PRIMARY KEY, phone TEXT NOT NULL, user_id TEXT, sid TEXT, sent_at INTEGER NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0, consumed INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_phone_sent ON phone_challenges(phone, sent_at);
 CREATE TABLE IF NOT EXISTS sessions (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL,
@@ -135,6 +144,12 @@ CREATE TABLE IF NOT EXISTS leads (
   FOREIGN KEY (listing_id) REFERENCES listings (id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS enquiry_outbox (
+  lead_id TEXT PRIMARY KEY REFERENCES leads(id) ON DELETE CASCADE,
+  destination TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'queued',
+  attempts INTEGER NOT NULL DEFAULT 0, next_try INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_enqueue ON enquiry_outbox(state, next_try);
 CREATE TABLE IF NOT EXISTS contact_reveals (
   id TEXT PRIMARY KEY,
   listing_id TEXT NOT NULL,
@@ -242,6 +257,20 @@ CREATE TABLE IF NOT EXISTS subscriptions (
 );
 CREATE INDEX IF NOT EXISTS idx_subscriptions_user ON subscriptions (user_id, status, expires_at);
 
+CREATE TABLE IF NOT EXISTS razorpay_receipts (
+  payment_id TEXT PRIMARY KEY, order_id TEXT UNIQUE NOT NULL,
+  subscription_id TEXT UNIQUE NOT NULL REFERENCES subscriptions(id), paid_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_featured_owner ON listings(seller_id,status,published_at);
+CREATE VIEW IF NOT EXISTS paid_features AS
+WITH capacity AS (
+  SELECT user_id, MAX(CASE plan_id WHEN 'SELLER_FEATURED' THEN 1 WHEN 'SELLER_PREMIUM' THEN 3 WHEN 'SELLER_BUILDER' THEN 10 ELSE 0 END) slots
+  FROM subscriptions WHERE status='ACTIVE' AND plan_id LIKE 'SELLER_%' AND amount_inr>0 AND julianday(expires_at)>julianday('now') GROUP BY user_id
+), ranked AS (
+  SELECT l.id,c.slots,ROW_NUMBER() OVER (PARTITION BY l.seller_id ORDER BY l.published_at DESC,l.id) AS position
+  FROM listings l JOIN capacity c ON c.user_id=l.seller_id WHERE l.status='PUBLISHED'
+)
+SELECT id FROM ranked WHERE position<=slots;
 CREATE TABLE IF NOT EXISTS listing_badges (
   listing_id TEXT NOT NULL,
   badge TEXT NOT NULL,

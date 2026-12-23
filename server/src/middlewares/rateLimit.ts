@@ -5,9 +5,14 @@ interface RateLimitRecord {
   resetAt: number;
 }
 
-const rateLimitStore = new Map<string, RateLimitRecord>();
+
 
 export function createRateLimiter(options: { windowMs: number; maxRequests: number; message?: string }) {
+  const rateLimitStore = new Map<string, RateLimitRecord>();
+  const cleanup = setInterval(() => {
+    for (const [key, record] of rateLimitStore) if (record.resetAt < Date.now()) rateLimitStore.delete(key);
+  }, options.windowMs);
+  cleanup.unref();
   return (req: Request, res: Response, next: NextFunction): void => {
     const ip = req.ip || req.socket.remoteAddress || 'unknown';
     const key = `${req.baseUrl || req.path}:${ip}`;

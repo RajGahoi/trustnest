@@ -19,6 +19,8 @@ export interface UserDTO {
 
 export interface SessionMeta { userAgent?: string; ip?: string }
 
+const google = new OAuth2Client();
+
 export class AuthService {
   /** Creates a server-side session row and returns a JWT bound to it, so logout/revoke really invalidate the token. */
   private static issueSession(user: UserDTO, meta: SessionMeta = {}): string {
@@ -52,6 +54,10 @@ export class AuthService {
   }, meta: SessionMeta = {}): Promise<{ user: UserDTO; token: string }> {
     const db = getDatabase();
 
+    if (typeof data.email !== 'string' || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(data.email.trim()) || data.email.trim().toLowerCase().endsWith('.invalid')
+        || typeof data.phone !== 'string' || typeof data.name !== 'string' || typeof data.password !== 'string') {
+      throw new AppError('Enter valid registration details.');
+    }
     const normalizedEmail = data.email.trim().toLowerCase();
     const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(normalizedEmail);
     if (existing) {
@@ -62,9 +68,9 @@ export class AuthService {
       throw new AppError('Password must be at least 8 characters long.', 400, 'WEAK_PASSWORD');
     }
 
-    const salt = bcrypt.genSaltSync(10);
-    const passwordHash = bcrypt.hashSync(data.password, salt);
-    const id = `usr-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const passwordHash = await bcrypt.hash(data.password, 10);
+    if (db.prepare("SELECT 1 FROM users WHERE email=?").get(normalizedEmail)) throw new AppError("Email already registered.",409,"EMAIL_EXISTS");
+    const id = 'usr-' + randomUUID();
     const now = new Date().toISOString();
     const role = data.role && ['USER', 'SELLER', 'VENDOR_AGENT', 'VENDOR_ADMIN'].includes(data.role)
       ? data.role
@@ -104,18 +110,57 @@ export class AuthService {
     return { user, token };
   }
 
-  public static async googleLogin(credential: string, meta: SessionMeta) {
-    const audience = process.env.GOOGLE_CLIENT_ID;
+  public static async googleLogin(credential: string, meta: SessionMeta, linkTo?: string) {
+    const audience = config.googleClientId;
     if (!audience) throw new AppError('Google sign-in is unavailable.', 503, 'GOOGLE_DISABLED');
-    const ticket = await new OAuth2Client().verifyIdToken({ idToken: credential, audience }).catch(() => null);
+    const ticket = typeof credential === 'string' && credential.length <= 8192
+      ? await google.verifyIdToken({ idToken: credential, audience }).catch(() => null) : null;
     const identity = ticket?.getPayload();
-    if (!identity?.email_verified || !identity.email?.endsWith('@gmail.com')) {
-      throw new AppError('Use a verified Gmail account or sign in with a password.', 401, 'INVALID_GOOGLE');
+    const email = identity?.email?.toLowerCase();
+    if (!identity?.sub || !identity.email_verified || !email || (!email.endsWith('@gmail.com') && !identity.hd)) {
+      throw new AppError('Use a verified Gmail or Google Workspace account.', 401, 'INVALID_GOOGLE');
     }
-    const row = getDatabase().prepare('SELECT id FROM users WHERE email = ?').get(identity.email.toLowerCase()) as {id:string} | undefined;
-    if (!row) throw new AppError('Register with this Gmail address first.', 401, 'REGISTRATION_REQUIRED');
-    const user = AuthService.getUserById(row.id);
-    return { user, token: AuthService.issueSession(user, meta) };
+    return this.externalLogin('google', identity.sub, meta, linkTo, email, identity.name);
+  }
+
+  public static externalLogin(provider: 'google'|'phone', subject: string, meta: SessionMeta, linkTo?: string, email = '', name = '') {
+    const db = getDatabase();
+    // An unverified email or phone on a password account never grants access.
+    const match = db.prepare('SELECT user_id FROM external_identities WHERE provider=? AND subject=?').get(provider,subject) as {user_id:string}|undefined;
+    if (match && linkTo && match.user_id !== linkTo) throw new AppError('Already linked to another account.',409,'ALREADY_LINKED');
+    if (!match) {
+      const phone = provider === 'phone' ? subject : '';
+      const owner = linkTo ? this.getUserById(linkTo) : null;
+      if (owner) {
+        if (db.prepare('SELECT 1 FROM external_identities WHERE provider=? AND user_id=?').get(provider,linkTo!)) {
+          throw new AppError('This account already has a linked sign-in method of this type.',409,'ALREADY_LINKED');
+        }
+        if (email && owner.email && email !== owner.email) throw new AppError('Choose the Google address used for this account.',409,'EMAIL_MISMATCH');
+        if (phone && owner.phone && owner.phone.replace(/\D/g,'').slice(-10) !== phone.slice(-10)) throw new AppError('Use the phone number registered with this account.',409,'PHONE_MISMATCH');
+      }
+      const existing = email ? db.prepare('SELECT id FROM users WHERE email=?').get(email)
+        : db.prepare("SELECT id FROM users WHERE substr(replace(replace(phone,' ',''),'-',''),-10)=? AND id<>?").get(phone.slice(-10),linkTo || '');
+      if (existing && (!owner || !email || email !== owner.email)) {
+        throw new AppError('Sign in with your existing password first. Open Account to link this sign-in method.',409,'LINK_REQUIRED');
+      }
+      const id = linkTo || 'usr-' + randomUUID();
+      const now = new Date().toISOString();
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        if (!linkTo) {
+          db.prepare("INSERT INTO users(id,email,password_hash,name,phone,role,verified_status,created_at,updated_at) VALUES(?,?,?,?,?,'USER','UNVERIFIED',?,?)")
+            .run(id,email || id + '@phone.invalid','!',name.trim().slice(0,60) || 'TrustNest member',phone,now,now);
+        } else {
+          if (email) db.prepare('UPDATE users SET email=?, updated_at=? WHERE id=?').run(email,now,id);
+          if (phone) db.prepare('UPDATE users SET phone=?, updated_at=? WHERE id=?').run(phone,now,id);
+        }
+        db.prepare('INSERT INTO external_identities(provider,subject,user_id) VALUES(?,?,?)').run(provider,subject,id);
+        db.exec('COMMIT');
+      } catch (error) { db.exec('ROLLBACK'); throw error; }
+      linkTo = id;
+    }
+    const user = this.getUserById(match?.user_id || linkTo!);
+    return { user, token: this.issueSession(user,meta) };
   }
 
   public static async login(credentials: {
@@ -123,6 +168,7 @@ export class AuthService {
     password: string;
   }, meta: SessionMeta = {}): Promise<{ user: UserDTO; token: string }> {
     const db = getDatabase();
+    if (typeof credentials.email !== 'string' || typeof credentials.password !== 'string') throw new AppError('Enter your email or phone and password.');
     const normalizedEmail = credentials.email.trim().toLowerCase();
 
     const phone = normalizedEmail.replace(/[^0-9]/g, '').slice(-10);
@@ -134,11 +180,11 @@ export class AuthService {
     `).all(...(byPhone ? [phone, "91" + phone] : [normalizedEmail])) as any[];
     const userRow = rows.length === 1 ? rows[0] : null;
 
-    if (!userRow) {
+    if (!userRow || userRow.password_hash === '!') {
       throw new AppError('Invalid email or password.', 401, 'INVALID_CREDENTIALS');
     }
 
-    const passwordMatch = bcrypt.compareSync(credentials.password, userRow.password_hash);
+    const passwordMatch = await bcrypt.compare(credentials.password, userRow.password_hash);
     if (!passwordMatch) {
       throw new AppError('Invalid email or password.', 401, 'INVALID_CREDENTIALS');
     }
@@ -170,6 +216,7 @@ export class AuthService {
       throw new AppError('User not found.', 404, 'USER_NOT_FOUND');
     }
 
+    if (userRow.email.endsWith('@phone.invalid')) userRow.email = '';
     return userRow;
   }
 

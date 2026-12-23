@@ -74,7 +74,7 @@ adminRouter.put('/pages/:slug', (req, res, next) => {
 });
 adminRouter.delete('/pages/:slug', requireRole(['ADMIN', 'SUPER_ADMIN']), (req, res, next) => {
   try {
-    const r = getDatabase().prepare('DELETE FROM content_pages WHERE slug = ?').run(req.params.slug);
+    const r = getDatabase().prepare('DELETE FROM content_pages WHERE slug = ?').run(String(req.params.slug));
     res.status(r.changes ? 200 : 404).json({ success: Boolean(r.changes), data: { deleted: Boolean(r.changes) } });
   } catch (e) { next(e); }
 });

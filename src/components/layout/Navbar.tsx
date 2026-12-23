@@ -1,3 +1,4 @@
+import { ProviderLogin } from './ProviderLogin';
 import { SubscriptionModal } from '../monetization/SubscriptionModal';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
@@ -90,11 +91,11 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => window.removeEventListener('tn-login', open);
   }, []);
 
-  const signIn = async (identifier: string, password: string, credential?: string) => {
+  const signIn = async (identifier: string, password: string) => {
     setAuthLoading(true);
     setAuthError('');
     try {
-      const { user } = await api.login(identifier, password, credential);
+      const { user } = await api.login(identifier, password);
       setAuthUser(user);
       store.setRole(user.role as UserRole);
       setLoginPassword('');
@@ -107,26 +108,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     e.preventDefault();
     void signIn(loginMethod === 'phone' ? loginPhone : loginEmail, loginPassword);
   };
-  const googleId = (import.meta as any).env.VITE_GOOGLE_CLIENT_ID;
-  useEffect(() => {
-    if (!googleId || !roleModalOpen || authTab !== 'login' || authUser) return;
-    const target = document.getElementById('google-login');
-    if (!target) return;
-    const render = () => {
-      if (!target.isConnected) return;
-      const gis = (window as any).google.accounts.id;
-      gis.initialize({ client_id: googleId, callback: ({credential}: {credential:string}) => signIn('', '', credential) });
-      gis.renderButton(target, {theme: 'outline', size: 'large'});
-    };
-    if ((window as any).google?.accounts?.id) return render();
-    const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.onload = render;
-    script.onerror = () => setAuthError('Google could not load. Use email or phone.');
-    document.head.append(script);
-    return () => script.remove();
-  }, [roleModalOpen, authTab, authUser]);
-
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!registerEmail || !registerPassword) return;
@@ -524,7 +505,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             <h3 className="text-xl font-extrabold text-navy-900 mb-2">
-              Sign in or create an account
+              {authUser ? 'Your account' : 'Sign in or create an account'}
             </h3>
 
             {authUser ? (
@@ -532,7 +513,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <div>
                   <div className="text-xs font-semibold text-gray-500">Currently Logged In As:</div>
                   <div className="font-extrabold text-navy-900 text-base">{authUser.name}</div>
-                  <div className="text-xs text-navy-700">{authUser.email} · <span className="font-bold text-orange-500 uppercase">{authUser.role}</span></div>
+                  <div className="text-xs text-navy-700">{authUser.email || authUser.phone} · <span className="font-bold text-orange-500 uppercase">{authUser.role}</span></div>
                 </div>
                 <button
                   type="button"
@@ -548,6 +529,15 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             )}
 
+            {(authUser || authTab === 'login') && <div className="mb-4">
+              <ProviderLogin account={authUser} onSuccess={user=>{
+                setAuthUser(user);
+                store.setRole(user.role as UserRole);
+                setRoleModalOpen(false);
+                setLoginPassword('');
+              }} />
+            </div>}
+            {!authUser && <>
             {/* Tab Selection */}
             <div className="flex items-center gap-1.5 p-1 bg-cream-200 rounded-2xl mb-5">
               <button
@@ -584,14 +574,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {authTab === 'login' && (
               <div className="space-y-4">
-                <div id="google-login">{!googleId && <p className="text-xs text-center">Google sign-in unavailable. Use email or phone.</p>}</div>
-
-                <div className="flex items-center gap-2 text-[11px] text-navy-600">
-                  <div className="flex-1 h-px bg-navy-900/10" />
-                  <span>or</span>
-                  <div className="flex-1 h-px bg-navy-900/10" />
-                </div>
-
                 <div className="flex gap-1.5 p-1 bg-cream-200 rounded-xl">
                   <button
                     type="button"
@@ -757,6 +739,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </form>
               </div>
             )}
+            </>}
           </div>
         </div>
       )}

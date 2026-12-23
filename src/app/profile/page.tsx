@@ -23,12 +23,17 @@ export const ProfilePage: React.FC<{ onSignIn?: () => void }> = () => {
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [error, setError] = useState('');
   const loggedIn = Boolean(api.getToken());
+  useEffect(()=>{
+    const refresh = () => {setUser(api.getCurrentUser());setSessions([]);setError('');};
+    window.addEventListener('tn-session',refresh);
+    return ()=>window.removeEventListener('tn-session',refresh);
+  },[]);
 
   useEffect(() => {
     if (!loggedIn) return;
     api.getMe().then(setUser).catch(e => setError(e instanceof Error ? e.message : 'Could not load your profile.'));
     api.getSessions().then(rows => setSessions(rows as SessionRow[])).catch(() => {});
-  }, [loggedIn]);
+  }, [loggedIn, user?.id]);
 
   const revoke = async (id: string) => {
     try {
@@ -44,7 +49,7 @@ export const ProfilePage: React.FC<{ onSignIn?: () => void }> = () => {
       <div className="pt-24 pb-24 max-w-xl mx-auto px-4 text-center space-y-3">
         <UserCircle2 className="w-14 h-14 mx-auto text-navy-600" />
         <h1 className="text-2xl font-extrabold text-navy-900">You&apos;re not signed in</h1>
-        <p className="text-sm text-navy-700">Use the Sign in button at the top of the page to log in or create an account, then come back to see your profile.</p>
+        <button className="bg-navy-900 text-white text-sm rounded-xl px-5 py-3 font-bold" onClick={()=>window.dispatchEvent(new Event('tn-login'))}>Sign in or create an account</button>
       </div>
     );
   }

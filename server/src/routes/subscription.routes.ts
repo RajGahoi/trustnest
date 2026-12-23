@@ -12,6 +12,6 @@ subscriptionRouter.get('/me', authenticateToken, (req, res, next) => {
 subscriptionRouter.post('/checkout', authenticateToken, limiter, async (req, res, next) => {
   try { res.status(201).json({ success: true, data: await SubscriptionService.checkout(req.user!.id, String(req.body?.planId || '')) }); } catch (e) { next(e); }
 });
-subscriptionRouter.post('/confirm', authenticateToken, limiter, (req, res, next) => {
-  try { res.json({ success: true, data: SubscriptionService.confirm(req.user!.id, String(req.body?.subscriptionId || ''), { razorpay_payment_id: req.body?.razorpay_payment_id, razorpay_signature: req.body?.razorpay_signature }) }); } catch (e) { next(e); }
+subscriptionRouter.post('/confirm', authenticateToken, limiter, async (req, res, next) => {
+  try { res.json({ success: true, data: await SubscriptionService.confirm(req.user!.id, String(req.body?.subscriptionId || ''), { razorpay_payment_id: req.body?.razorpay_payment_id, razorpay_signature: req.body?.razorpay_signature }) }); } catch (e) { next(e); }
 });

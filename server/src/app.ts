@@ -13,11 +13,13 @@ import { pagesRouter } from './routes/pages.routes.js';
 import { seoRouter } from './routes/seo.routes.js';
 import { savedSearchRouter } from './routes/savedSearch.routes.js';
 import { subscriptionRouter } from './routes/subscription.routes.js';
+import { SubscriptionService } from './services/subscription.service.js';
 import { documentRouter } from './routes/document.routes.js';
 import { notFoundHandler, errorHandler } from './middlewares/error.js';
 import { getDatabaseInfo } from './db/connection.js';
 
 export const app = express();
+if (process.env.TRUST_PROXY_HOPS === '1') app.set('trust proxy', 1);
 
 // Security Headers via Helmet
 app.use(
@@ -35,8 +37,7 @@ app.use(
       // Allow requests with no origin (like mobile apps, curl, postman)
       if (!origin) return callback(null, true);
       const isLocalDevelopmentOrigin = config.nodeEnv !== 'production' && origin.startsWith('http://localhost:');
-      const isRailwayOrigin = origin.endsWith('.up.railway.app');
-      if (config.corsOrigins.includes(origin) || isLocalDevelopmentOrigin || isRailwayOrigin) {
+      if (config.corsOrigins.includes(origin) || isLocalDevelopmentOrigin) {
         return callback(null, true);
       }
       return callback(new Error('Origin not allowed by CORS.'));
@@ -45,6 +46,11 @@ app.use(
   })
 );
 
+app.post('/api/v1/subscriptions/razorpay/webhook', express.raw({type:'application/json',limit:'256kb'}),async (req,res) => {
+  if (!Buffer.isBuffer(req.body)) return res.sendStatus(415);
+  await SubscriptionService.webhook(req.body,req.get('x-razorpay-signature') || '');
+  res.sendStatus(200);
+});
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 

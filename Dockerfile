@@ -30,9 +30,8 @@ RUN npm ci --omit=dev && npm install -g tsx
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/server ./server
 COPY --from=builder /app/src ./src
-COPY --from=builder /app/data ./data
-COPY --from=builder /app/uploads ./uploads
-COPY --from=builder /app/.env.example ./.env
+RUN mkdir -p data uploads
+
 
 EXPOSE 4000
 

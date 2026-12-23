@@ -88,7 +88,7 @@ export class ListingService {
 
     const whereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
 
-    let orderSql = 'ORDER BY ts.overall_score DESC';
+    let orderSql = 'ORDER BY paid_feature DESC, ts.overall_score DESC, l.id';
     if (params.sortBy === 'price-asc') orderSql = 'ORDER BY l.price ASC';
     else if (params.sortBy === 'price-desc') orderSql = 'ORDER BY l.price DESC';
     else if (params.sortBy === 'newest') orderSql = 'ORDER BY l.created_at DESC';
@@ -107,6 +107,7 @@ export class ListingService {
     const dataSql = `
       SELECT 
         l.*,
+        l.id IN (SELECT id FROM paid_features) AS paid_feature,
         ts.overall_score as trust_overall_score,
         ts.tier as trust_tier,
         ts.badge_label as trust_badge_label,
@@ -160,6 +161,7 @@ export class ListingService {
   public static createListing(user: { id: string; name: string; phone: string; email: string; role: string }, draft: any) {
     const db = getDatabase();
 
+    if (!user.phone) throw new AppError('Open Account and link a mobile number before posting.',400,'PHONE_REQUIRED');
     const price = Number(draft.price) || 0;
     if (price <= 0) {
       throw new AppError('A valid positive listing price is required.', 400, 'INVALID_PRICE');
@@ -245,7 +247,7 @@ export class ListingService {
         user.id,
         user.name,
         user.phone,
-        user.email,
+        user.email.endsWith('@phone.invalid') ? '' : user.email,
         draft.sellerType || 'OWNER',
         draft.sellerAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
         0, // no ratings yet
@@ -412,6 +414,7 @@ export class ListingService {
     const db = getDatabase();
     const listing = db.prepare("SELECT id, title, seller_id, seller_phone, seller_email FROM listings WHERE id = ? AND status = 'PUBLISHED'").get(listingId) as any;
     if (!listing) throw new AppError('Listing not found.', 404, 'LISTING_NOT_FOUND');
+    if (!listing.seller_phone) throw new AppError('Seller phone unavailable. Use the enquiry form instead.',409,'PHONE_MISSING');
     if (listing.seller_id === buyer.id) throw new AppError('You cannot reveal your own listing contact.', 403, 'SELF_CONTACT_REVEAL');
 
     const now = new Date();
@@ -521,7 +524,7 @@ export class ListingService {
       },
       status: row.status,
       version: row.version,
-      isFeatured: Boolean(row.is_featured),
+      isFeatured: Boolean(row.is_featured || (row.paid_feature ?? db.prepare("SELECT 1 FROM paid_features WHERE id=?").get(row.id))),
       isBoosted: Boolean(row.is_boosted),
       documents,
       fraudSignals,

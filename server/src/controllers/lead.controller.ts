@@ -7,7 +7,7 @@ export class LeadController {
       const { listingId, buyerName, buyerPhone, buyerEmail, message, channel } = req.body;
       const buyerId = req.user?.id;
 
-      const lead = LeadService.createLead({
+      const lead = await LeadService.createLead({
         listingId,
         buyerName,
         buyerPhone,

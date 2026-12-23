@@ -24,7 +24,7 @@ export function notFoundHandler(req: Request, res: Response): void {
 
 export function errorHandler(err: any, req: Request, res: Response, next: NextFunction): void {
   const statusCode = err.statusCode || 500;
-  const errorCode = err.code || 'INTERNAL_SERVER_ERROR';
+  const errorCode = statusCode >= 500 && !(err instanceof AppError) ? 'INTERNAL_SERVER_ERROR' : err.code || 'BAD_REQUEST';
   const message = err.message || 'An unexpected internal error occurred.';
 
   if (statusCode === 500) {
@@ -35,7 +35,7 @@ export function errorHandler(err: any, req: Request, res: Response, next: NextFu
     success: false,
     error: {
       code: errorCode,
-      message
+      message: statusCode >= 500 && !(err instanceof AppError) ? "An unexpected internal error occurred." : message
     }
   });
 }

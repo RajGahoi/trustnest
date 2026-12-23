@@ -1,3 +1,4 @@
+import type { VerificationDocument, FraudSignal } from '../../../src/types/index.js';
 import bcrypt from 'bcryptjs';
 import crypto from 'node:crypto';
 import { getDatabase } from './connection.js';
@@ -231,12 +232,12 @@ export function seedDatabase(options: { demo?: boolean } = {}): void {
     );
 
     // Images
-    (l.images || []).forEach((imgUrl, idx) => {
+    (l.images || []).forEach((imgUrl:string, idx:number) => {
       insertImg.run(`img-${l.id}-${idx}`, l.id, imgUrl, idx, new Date().toISOString());
     });
 
     // Documents
-    (l.documents || []).forEach((doc, idx) => {
+    (l.documents || []).forEach((doc:VerificationDocument, idx:number) => {
       insertDoc.run(
         doc.id || `doc-${l.id}-${idx}`,
         l.id,
@@ -266,7 +267,7 @@ export function seedDatabase(options: { demo?: boolean } = {}): void {
     }
 
     // Fraud signals
-    (l.fraudSignals || []).forEach((fs, idx) => {
+    (l.fraudSignals || []).forEach((fs:FraudSignal, idx:number) => {
       insertFraud.run(
         fs.id || `fs-${l.id}-${idx}`,
         l.id,

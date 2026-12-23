@@ -48,6 +48,7 @@ class ApiService {
   public setSession(token: string | null, user: AuthUser | null) {
     this.token = token;
     this.currentUser = user;
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('tn-session'));
     if (token) {
       localStorage.setItem('trustnest_jwt_token', token);
     } else {
@@ -91,10 +92,23 @@ class ApiService {
   }
 
   // --- Auth Endpoints ---
-  public async login(email: string, password: string, googleCredential?: string): Promise<{ user: AuthUser; token: string }> {
+  public providers() {
+    return this.request<{googleClientId:string;phoneOtp:boolean}>('/auth/providers');
+  }
+  public startOtp(phone:string,link:boolean) {
+    return this.request<{challengeId:string;retryAfterSeconds:number}>(link?'/auth/link/otp/start':'/auth/otp/start',{method:'POST',body:JSON.stringify({phone})});
+  }
+  public async providerLogin(method:'google'|'otp/verify',payload:Record<string,string>,link:boolean) {
+    const path = method==='google' && !link ? '/auth/login' : '/auth/'+(link?'link/':'')+method;
+    const data = await this.request<{user:AuthUser;token:string}>(path,{method:'POST',body:JSON.stringify(payload)});
+    this.setSession(data.token,data.user);
+    return data;
+  }
+
+  public async login(email: string, password: string): Promise<{ user: AuthUser; token: string }> {
     const data = await this.request<{ user: AuthUser; token: string }>('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password, googleCredential })
+      body: JSON.stringify({ email, password })
     });
     this.setSession(data.token, data.user);
     return data;
@@ -267,8 +281,8 @@ class ApiService {
     buyerEmail?: string;
     message?: string;
     channel?: string;
-  }): Promise<Lead> {
-    return this.request<Lead>('/leads', {
+  }): Promise<Lead & {emailStatus?: string}> {
+    return this.request<Lead & {emailStatus?:string}>('/leads', {
       method: 'POST',
       body: JSON.stringify(data)
     });
