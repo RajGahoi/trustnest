@@ -3,7 +3,7 @@ services:
     name: trustnest-api
     runtime: node
     plan: free
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci
     startCommand: npx tsx server/src/index.ts
     healthCheckPath: /api/v1/health
     envVars:
