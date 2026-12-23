@@ -5,15 +5,33 @@ import { config } from '../config/index.js';
 
 let dbInstance: DatabaseSync | null = null;
 
+/** A missing or empty volume must never silently become a new production site. */
+export function checkExistingDatabase(filename: string) {
+  if (!fs.existsSync(filename)) throw new Error('Expected TrustNest database is missing. Check the storage mount and restore the backup before starting.');
+  const existing = new DatabaseSync(filename, { readOnly: true });
+  try {
+    const tables = existing.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row => row.name);
+    if (!['users', 'categories', 'listings', 'leads', 'subscriptions'].every(name => tables.includes(name))
+      || !existing.prepare('SELECT 1 FROM categories LIMIT 1').get()) {
+      throw new Error('Expected an initialized TrustNest database. Check the storage mount and backup.');
+    }
+  } finally {
+    existing.close();
+  }
+}
+
 export function getDatabase(): DatabaseSync {
   if (!dbInstance) {
+    if (config.nodeEnv === 'production' && process.env.PERSISTENT_STORAGE_CONFIRMED === 'true') {
+      checkExistingDatabase(config.databasePath);
+    }
     const dbDir = path.dirname(config.databasePath);
     if (!fs.existsSync(dbDir)) {
       fs.mkdirSync(dbDir, { recursive: true });
     }
 
     dbInstance = new DatabaseSync(config.databasePath);
-    // Enable foreign key support and WAL mode for reliability and performance
+    // Enforce foreign key constraints for every connection.
     dbInstance.exec('PRAGMA foreign_keys = ON;');
   }
   return dbInstance;

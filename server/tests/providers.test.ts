@@ -14,7 +14,7 @@ const phone='+919123456789';
 beforeAll(async()=>{
   Object.assign(process.env,{
     DATABASE_PATH:join(mkdtempSync(join(tmpdir(),'trustnest-providers-')),'test.db'),
-    NODE_ENV:'test',GOOGLE_CLIENT_ID:'client.test',TWILIO_API_KEY_SID:'key',TWILIO_API_KEY_SECRET:'private-test',
+    NODE_ENV:'test',CORS_ORIGIN:'https://trustnest.example',GOOGLE_CLIENT_ID:'client.test',TWILIO_API_KEY_SID:'key',TWILIO_API_KEY_SECRET:'private-test',
     TWILIO_VERIFY_SERVICE_SID:'service',RESEND_API_KEY:'test-resend',MAIL_FROM:'notifications@demo.test',
     ENQUIRY_TO:'office@demo.test',PAYMENT_PROVIDER:'none'
   });
@@ -48,6 +48,8 @@ beforeAll(async()=>{
 
 it('only returns public authentication settings',async()=>{
   const response=await request(app).get('/api/v1/auth/providers');
+  expect(response.headers['cross-origin-opener-policy']).toBe('same-origin-allow-popups');
+  expect(response.headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
   expect(response.body.data).toEqual({googleClientId:'client.test',phoneOtp:true});
 });
 it('rejects a failed Google check and provisions a stable ID only after verification',async()=>{

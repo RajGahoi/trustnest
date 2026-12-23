@@ -1,7 +1,7 @@
 import dotenv from 'dotenv';
 import path from 'path';
 
-dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+if (!process.env.VITEST) dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
 const nodeEnv = process.env.NODE_ENV || 'development';
 const jwtSecret = process.env.JWT_SECRET || (nodeEnv === 'production' ? '' : 'trustnest_local_development_secret_only');

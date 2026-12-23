@@ -25,6 +25,10 @@ if (process.env.TRUST_PROXY_HOPS === '1') app.set('trust proxy', 1);
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
+    // Keep the Google sign-in popup connected when this server hosts the frontend.
+    crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+    referrerPolicy: { policy: config.corsOrigins.every(origin => /^http:\/\/localhost(:\d+)?$/.test(origin))
+      ? 'no-referrer-when-downgrade' : 'strict-origin-when-cross-origin' },
     // Frontend HTML carries its own CSP <meta> tag; disabling helmet CSP avoids blocking static assets
     contentSecurityPolicy: false
   })
