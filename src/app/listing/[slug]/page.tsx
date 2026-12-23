@@ -84,7 +84,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
     if (navigator.share) {
       navigator.share({
         title: listing.title,
-        text: `${listing.title} on TrustNest - Verified for ${listing.formattedPrice}`,
+        text: `${listing.title} on TrustNest for ${listing.formattedPrice}`,
         url: window.location.href
       }).catch(() => {});
     } else {
@@ -107,18 +107,22 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
 
   const areaSqFt = listing.propertyDetails?.areaSqFt || listing.attributes.area || 1650;
   const pricePerSqFt = areaSqFt > 0 ? Math.round(listing.price / areaSqFt) : 0;
-  const reraCheck = validateReraNumber(listing.propertyDetails?.reraId || '', listing.location.state);
+  const reraId = listing.propertyDetails?.reraId || listing.attributes?.reraId;
+  const bhk = String(listing.attributes?.bhk || listing.propertyDetails?.bhk || '');
+  const bedrooms = listing.attributes?.bedrooms ?? bhk.match(/^(\d+)\s*BHK/i)?.[1];
+  const residential = Boolean(bhk || /apartment|flat|house|villa|residential|penthouse/i.test(listing.attributes?.propertyType || ''));
+  const reraCheck = validateReraNumber(reraId || '', listing.location.state);
   const nearby = listing.propertyDetails?.nearby;
 
   return (
     <div className="pt-24 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
       {/* Back Button & Top Action Cluster */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap gap-3 items-center justify-between">
         <button
           type="button"
           onClick={() => {
             if (onBack) onBack();
-            window.history.back();
+            else window.history.back();
           }}
           className="inline-flex items-center gap-2 px-4 py-2 bg-cream-50 border border-navy-900/10 rounded-full font-bold text-xs text-navy-900 hover:bg-cream-200 active:bg-cream-300 transition-colors cursor-pointer"
         >
@@ -227,7 +231,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
               )}
 
               <div className="absolute bottom-4 right-4 z-10 bg-navy-950/80 backdrop-blur-md text-white px-3 py-1 rounded-full text-xs font-mono font-bold">
-                {selectedImgIndex + 1} / {listing.images.length} Verified Photos
+                {selectedImgIndex + 1} / {listing.images.length} Photos
               </div>
             </div>
 
@@ -258,7 +262,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
               </span>
               <span className="px-3 py-1 bg-trust-green/15 text-trust-green font-extrabold text-[11px] rounded-full flex items-center gap-1 border border-trust-green/30">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                Verified Active Listing
+                {listing.status === 'PUBLISHED' ? 'Published' : 'Under review'}
               </span>
               {listing.propertyDetails?.ownershipType && (
                 <span className="px-3 py-1 bg-white border border-navy-900/10 text-navy-900 font-extrabold text-[11px] rounded-full">
@@ -322,7 +326,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
           </div>
 
           {/* RERA Registration & Legal Title Banner */}
-          {listing.propertyDetails?.reraId ? (
+          {reraId ? (
             <div className="p-5 bg-white rounded-3xl border border-trust-green/40 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3">
                 <div className="p-2.5 bg-trust-green/15 text-trust-green rounded-2xl flex-shrink-0">
@@ -330,13 +334,13 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-extrabold text-sm text-navy-900">RERA Registered Project</span>
+                    <span className="font-extrabold text-sm text-navy-900">RERA registration</span>
                     <span className="px-2 py-0.5 bg-trust-green text-white text-[10px] font-bold rounded-md">
-                      Verified
+                      {listing.badges?.rera ? 'Verified' : 'Seller supplied'}
                     </span>
                   </div>
                   <div className="text-xs font-mono font-bold text-navy-800 mt-0.5">
-                    RERA ID: {listing.propertyDetails.reraId}
+                    RERA ID: {reraId}
                   </div>
                   <div className="text-[11px] text-gray-500 mt-1">
                     Authority: {reraCheck.authorityName || 'State Real Estate Regulatory Authority'}
@@ -406,22 +410,19 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                   <div className="text-sm font-extrabold text-navy-900 mt-0.5">{listing.attributes.availability || listing.propertyDetails?.possessionStatus?.replaceAll('_', ' ').toLowerCase() || 'Not specified'}</div>
                 </div>
                 {([
-                  ['Bedrooms', listing.attributes.bedrooms],
+                  ['Bedrooms', bedrooms],
                   ['Bathrooms', listing.attributes.bathrooms],
                   ['Balconies', listing.attributes.balconies],
                   ['Carpet Area', listing.attributes.carpetArea ? `${listing.attributes.carpetArea} sq.ft` : undefined],
-                ] as [string, string | number | undefined][]).filter(([, v]) => v !== undefined && v !== '' && v !== null).map(([label, v]) => (
+                  ['Road facing', listing.attributes.roadFacing === true ? 'Yes' : listing.attributes.roadFacing === false ? 'No' : 'Not specified'],
+                  ['Vastu compliant', listing.attributes.vastuCompliant === true ? 'Yes (seller stated)' : 'Not specified'],
+                  ['Amenities', listing.attributes.amenities?.length ? undefined : 'Not specified'],
+                ] as [string, string | number | undefined][]).filter(([label,v]) => (residential && !['Amenities'].includes(label)) || (v != null && v !== '')).map(([label, v]) => (
                   <div key={label} className="p-3.5 bg-white rounded-2xl border border-navy-900/10">
                     <div className="text-[11px] font-semibold text-gray-500">{label}</div>
-                    <div className="text-sm font-extrabold text-navy-900 mt-0.5">{v}</div>
+                    <div className="text-sm font-extrabold text-navy-900 mt-0.5">{v === '' || v == null ? 'Not specified' : v}</div>
                   </div>
                 ))}
-                {listing.attributes.roadFacing && (
-                  <div className="p-3.5 bg-white rounded-2xl border border-navy-900/10">
-                    <div className="text-[11px] font-semibold text-gray-500">Road Facing</div>
-                    <div className="text-sm font-extrabold text-navy-900 mt-0.5">Yes</div>
-                  </div>
-                )}
                 {Array.isArray(listing.attributes.amenities) && listing.attributes.amenities.length > 0 && (
                   <div className="p-3.5 bg-white rounded-2xl border border-navy-900/10 col-span-2 sm:col-span-3">
                     <div className="text-[11px] font-semibold text-gray-500 mb-1.5">Amenities</div>
@@ -454,7 +455,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
             <div className="bg-cream-50 rounded-3xl p-6 sm:p-8 border border-navy-900/10 shadow-trust space-y-4">
               <h3 className="text-xl font-extrabold text-navy-900 tracking-tight flex items-center gap-2">
                 <Navigation className="w-5 h-5 text-orange-500" />
-                Verified Nearby Facilities & Arterial Connectivity
+                Nearby facilities and transport
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-semibold">
@@ -523,11 +524,11 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
           {/* AI MEDIA & FRAUD SCANNER */}
           <FraudScanPanel fraudSignals={listing.fraudSignals} />
 
-          {/* Verified Document Attachments */}
+          {/* Document attachments */}
           <div className="bg-cream-50 rounded-3xl p-6 sm:p-8 border border-navy-900/10 shadow-trust space-y-4">
             <h3 className="text-xl font-extrabold text-navy-900 tracking-tight flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-trust-green" />
-              Verified Document Attachments
+              Document attachments
             </h3>
 
             <div className="space-y-3">
@@ -595,7 +596,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
               Direct Owner Contact Reveal
             </h4>
             <p className="text-xs text-navy-700">
-              Reveal verified phone number to speak directly with the seller.
+              Reveal the phone number to speak directly with the seller.
             </p>
             <button
               type="button"
@@ -603,19 +604,19 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
               className="w-full py-3 bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs rounded-xl shadow-orange-glow transition-all cursor-pointer flex items-center justify-center gap-2"
             >
               <Phone className="w-4 h-4" />
-              <span>Reveal Verified Phone Number</span>
+              <span>Reveal phone number</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Similar Verified Listings */}
+      {/* Similar listings */}
       {similarListings.length > 0 && (
         <div className="pt-8 border-t border-navy-900/10 space-y-6">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-2xl font-extrabold text-navy-900 tracking-tight">
-                Similar Verified Listings
+                Similar listings
               </h3>
               <p className="text-xs text-navy-700 mt-0.5">
                 Recommended based on identical city tier, price bracket, and BHK layout.

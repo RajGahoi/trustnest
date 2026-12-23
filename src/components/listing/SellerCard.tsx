@@ -124,7 +124,7 @@ export const SellerCard: React.FC<SellerCardProps> = ({ listing, onOpenChat, onO
               className="w-full flex items-center justify-center gap-2 px-3 py-3 bg-navy-900 text-cream-50 font-bold rounded-2xl text-xs sm:text-sm shadow-md hover:bg-navy-800 transition-colors cursor-pointer group"
             >
               <Lock className="w-4 h-4 text-orange-500 group-hover:scale-110 transition-transform" />
-              <span className="whitespace-nowrap">View Number ({revealsLeft} free)</span>
+              <span className="whitespace-nowrap">View number</span>
             </button>
           ) : (
             <button

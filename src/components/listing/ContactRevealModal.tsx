@@ -131,7 +131,7 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
                   className="w-full py-3 bg-navy-900 hover:bg-navy-800 text-white font-extrabold text-xs rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Sparkles className="w-4 h-4 text-orange-400" />
-                  <span>Upgrade to Buyer Pass (Unlimited Reveals)</span>
+                  <span>See buyer plans and prices</span>
                 </button>
               </div>
             )}
