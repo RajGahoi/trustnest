@@ -1,4 +1,4 @@
-const CACHE_NAME = 'trustnest-v2';
+const CACHE_NAME = 'trustnest-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

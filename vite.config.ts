@@ -6,12 +6,12 @@ import { defineConfig, loadEnv } from 'vite'
 function cspPlugin(apiOrigin: string) {
   const csp = [
     "default-src 'self'",
-    "script-src 'self' https://checkout.razorpay.com",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "script-src https://accounts.google.com 'self' https://checkout.razorpay.com",
+    "style-src https://accounts.google.com 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https:",
-    `connect-src 'self' ${apiOrigin} https://api.razorpay.com https://lumberjack.razorpay.com`.replace(/\s+/g, ' ').trim(),
-    "frame-src https://api.razorpay.com https://checkout.razorpay.com",
+    `connect-src https://accounts.google.com 'self' ${apiOrigin} https://api.razorpay.com https://lumberjack.razorpay.com`.replace(/\s+/g, ' ').trim(),
+    "frame-src https://accounts.google.com https://api.razorpay.com https://checkout.razorpay.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

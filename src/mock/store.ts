@@ -126,7 +126,7 @@ class LocalStore {
         this.listings = JSON.parse(savedListings);
       } else {
         this.listings = [];
-        void this.loadListingsFromApi();
+        if (import.meta.env.MODE === 'test') void this.loadListingsFromApi();
       }
 
       const savedFavs = safeStorage.getItem(STORAGE_KEYS.FAVORITES);
@@ -293,7 +293,7 @@ class LocalStore {
     } catch (err) {
       console.warn('LocalStorage error in store:', err);
       this.listings = [];
-      void this.loadListingsFromApi();
+      if (import.meta.env.MODE === 'test') void this.loadListingsFromApi();
     }
   }
 
@@ -301,7 +301,12 @@ class LocalStore {
     try {
       const res = await api.getListings({ limit: 100 });
       if (res && Array.isArray(res.listings)) {
-        this.listings = res.listings.map(l => this.enrichListingDetails(l));
+        const listings = res.listings.slice();
+        for (let page = 2; page <= res.pagination.totalPages; page++) {
+          const next = await api.getListings({ limit: 100, page });
+          listings.push(...next.listings);
+        }
+        this.listings = listings.map(l => this.enrichListingDetails(l));
         this.persistListings();
         return;
       }
@@ -384,22 +389,9 @@ class LocalStore {
   }
 
   // --- Live Backend Sync ---
-  public async syncWithBackend(): Promise<boolean> {
-    try {
-      if (typeof window === 'undefined') return false;
-      const res = await fetch('/api/v1/listings?limit=100');
-      if (!res.ok) return false;
-      const json = await res.json();
-      if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-        this.listings = json.data.map((l: Listing) => this.enrichListingDetails(l));
-        this.persistListings();
-        window.dispatchEvent(new Event('storage'));
-        return true;
-      }
-      return false;
-    } catch {
-      return false;
-    }
+  private pending?: Promise<void>;
+  public syncWithBackend() {
+    return this.pending ??= this.loadListingsFromApi().finally(() => { this.pending = undefined; });
   }
 
   // --- Auth & Roles ---

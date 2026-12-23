@@ -50,7 +50,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
     if (navigator.share) {
       navigator.share({
         title: listing.title,
-        text: `${listing.title} - Verified on TrustNest for ${listing.formattedPrice}`,
+        text: `${listing.title} on TrustNest for ${listing.formattedPrice}`,
         url: window.location.href.split('#')[0] + `#listing/${listing.id}`
       }).catch(() => { });
     } else {
@@ -79,7 +79,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
     e.stopPropagation();
     setContactError('');
     if (!api.getToken()) {
-      setContactError('Sign in to request seller contact details.');
+      window.dispatchEvent(new Event('tn-login'));
       return;
     }
     try {
@@ -131,7 +131,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
               const target = e.currentTarget;
               if (!target.dataset.fallback) {
                 target.dataset.fallback = '1';
-                target.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23f3efe6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%230f2537" font-family="sans-serif" font-size="20" font-weight="bold">TrustNest Verified Listing</text></svg>';
+                target.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23f3efe6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%230f2537" font-family="sans-serif" font-size="20" font-weight="bold">Photo unavailable</text></svg>';
               }
             }}
           />
@@ -337,7 +337,10 @@ export const ListingCard: React.FC<ListingCardProps> = ({
 
   return (
     <div
-      className={`bg-white rounded-3xl border overflow-hidden card-hover-lift flex flex-col justify-between group relative transition-all shadow-xs hover:shadow-xl ${isCompared ? 'border-orange-500 ring-2 ring-orange-500/30' : 'border-navy-900/10'
+      onClick={e => {
+        if (!(e.target as Element).closest('button,a,input,[role="button"]')) onOpenListing(listing);
+      }}
+      className={`cursor-pointer bg-white rounded-3xl border overflow-hidden card-hover-lift flex flex-col justify-between group relative transition-all shadow-xs hover:shadow-xl ${isCompared ? 'border-orange-500 ring-2 ring-orange-500/30' : 'border-navy-900/10'
         }`}
     >
       <a
@@ -398,22 +401,22 @@ export const ListingCard: React.FC<ListingCardProps> = ({
 
       {/* Image Container (Exact 99acres card style) */}
       <div className="relative aspect-[16/10] bg-cream-200 overflow-hidden">
-        <img
+        <img loading="lazy" decoding="async"
           src={listing.images[0]}
           alt={listing.title}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          loading="lazy"
+
           onError={(e) => {
             const target = e.currentTarget;
             if (!target.dataset.fallback) {
               target.dataset.fallback = '1';
-              target.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23f3efe6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%230f2537" font-family="sans-serif" font-size="20" font-weight="bold">TrustNest Verified Listing</text></svg>';
+              target.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23f3efe6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%230f2537" font-family="sans-serif" font-size="20" font-weight="bold">Photo unavailable</text></svg>';
             }
           }}
         />
 
         {/* Overlay gradient */}
-        <div className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-transparent opacity-80" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-transparent opacity-80" />
 
         {/* 99acres Signature Price Pill on Image Bottom-Left (Exact match to screenshot) */}
         <div className="absolute bottom-3 left-3 z-10 bg-white/95 backdrop-blur-md text-navy-950 font-black text-sm px-2.5 py-1 rounded-xl shadow-md border border-gray-200">
@@ -429,10 +432,10 @@ export const ListingCard: React.FC<ListingCardProps> = ({
             setLiveDemoOpen(true);
           }}
           className="absolute bottom-3 right-3 z-10 px-2.5 py-1 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-[11px] flex items-center gap-1 shadow-md hover:scale-105 transition-all cursor-pointer"
-          title="Interactive Live Demo of how apartment/house is"
+          title="Open property gallery"
         >
           <Video className="w-3.5 h-3.5" />
-          <span>Live Demo</span>
+          <span>3D preview</span>
         </button>
 
         {/* Trust Score & Verification Badge Top-Left */}
@@ -507,14 +510,15 @@ export const ListingCard: React.FC<ListingCardProps> = ({
             listing.propertyDetails?.bhk || listing.attributes?.bhk,
             listing.attributes?.bedrooms ? `${listing.attributes.bedrooms} bedrooms` : undefined,
             listing.attributes?.bathrooms ? `${listing.attributes.bathrooms} baths` : undefined,
-            listing.attributes?.balconies ? `${listing.attributes.balconies} balconies` : undefined,
+            listing.attributes?.balconies != null ? `${listing.attributes.balconies} balconies` : undefined,
             listing.attributes?.carpetArea ? `Carpet ${listing.attributes.carpetArea} ${listing.attributes.areaUnit || 'sqft'}` : undefined,
             listing.attributes?.availability || listing.propertyDetails?.possessionStatus?.replaceAll('_', ' ').toLowerCase(),
-            listing.propertyDetails?.facing || listing.attributes?.facing || 'Vastu Compliant',
-            listing.attributes?.roadFacing !== false ? 'Road Facing' : undefined,
+            listing.propertyDetails?.facing || listing.attributes?.facing || undefined,
+            listing.attributes?.vastuCompliant === true ? 'Vastu compliant (seller stated)' : undefined,
+            listing.attributes?.roadFacing === true ? 'Road Facing' : undefined,
             ...(Array.isArray(listing.attributes?.amenities) && listing.attributes.amenities.length > 0
               ? listing.attributes.amenities.slice(0, 3)
-              : ['Lift', '24x7 Security', 'Parking'])
+              : [])
           ].filter(Boolean).map((fact, index) => (
             <span key={`${fact}-${index}`} className="text-[10px] font-semibold bg-white text-navy-800 px-2 py-1 rounded-md border border-navy-900/10">{fact}</span>
           ))}
@@ -581,7 +585,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
                 title="Watch Live Walkthrough Demo"
               >
                 <Video className="w-3.5 h-3.5" />
-                <span>Live Demo</span>
+                <span>3D preview</span>
               </button>
 
               {onQuickView && (

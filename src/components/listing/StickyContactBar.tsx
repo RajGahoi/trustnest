@@ -22,36 +22,18 @@ export const StickyContactBar: React.FC<Props> = ({ listing, onOpenSubscriptionM
     setError('');
     setBusy(kind);
     try {
-      let sellerPhone = listing.sellerPhone || '+91 98765 43210';
-      if (api.getToken()) {
-        try {
-          const res = await api.revealListingContact(listing.id);
-          sellerPhone = res.sellerPhone;
-        } catch (err) {
-          const msg = err instanceof Error ? err.message : '';
-          if (msg.includes('free monthly contact reveals') || msg.includes('trial')) {
-            onOpenSubscriptionModal?.();
-            return;
-          }
-        }
-      } else {
-        // Track 2 free trials in localStorage for static/guest mode
-        const used = Number(localStorage.getItem('tn_free_trials_used') || '0');
-        if (used >= 2) {
-          setError('2 free trials used. Please subscribe to view more contacts.');
-          onOpenSubscriptionModal?.();
-          return;
-        }
-        localStorage.setItem('tn_free_trials_used', String(used + 1));
+      if (!api.getToken()) {
+        window.dispatchEvent(new Event('tn-login'));
+        return;
       }
-
+      const { sellerPhone } = await api.revealListingContact(listing.id);
       const digits = sellerPhone.replace(/\D/g, '');
       if (kind === 'call') {
         window.location.href = `tel:${sellerPhone}`;
       } else {
         const intl = digits.length === 10 ? `91${digits}` : digits;
         const text = encodeURIComponent(`Hi, I'm interested in "${listing.title}" on TrustNest.`);
-        window.open(`https://wa.me/${intl}?text=${text}`, '_blank', 'noopener,noreferrer');
+        window.location.assign(`https://wa.me/${intl}?text=${text}`);
       }
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Could not load contact details.';

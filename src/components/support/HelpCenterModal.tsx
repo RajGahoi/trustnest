@@ -25,7 +25,7 @@ export const HelpCenterModal: React.FC<HelpCenterModalProps> = ({
     },
     {
       q: 'Why are contact reveals limited for free accounts?',
-      a: 'To safeguard verified property owners from aggressive telemarketing, broker scrapers, and bot harassment, contact numbers are revealed through an audited quota system. Buyers receive 3 free reveals and can upgrade to an unlimited pass anytime.'
+      a: 'To safeguard verified property owners from aggressive telemarketing, broker scrapers, and bot harassment, contact numbers are revealed through an audited quota system. Buyers receive 2 free reveals and can upgrade to an unlimited pass anytime.'
     },
     {
       q: 'Does TrustNest verify RERA registration for projects?',

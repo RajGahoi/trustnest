@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
+import React, { useState } from 'react';
 import { X, Check, Sparkles } from 'lucide-react';
 import { BUYER_SUBSCRIPTION_PLANS, SELLER_SUBSCRIPTION_PLANS } from '../../domain/monetization/plans';
 import type { SubscriptionPlan } from '../../types';
@@ -64,9 +64,8 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
   const subscribe = async () => {
     setResult(null);
     if (!api.getToken()) {
-      localStorage.setItem('tn_active_plan', JSON.stringify({ id: selectedPlan.id, name: selectedPlan.name, activatedAt: Date.now() }));
-      localStorage.setItem('tn_free_trials_used', '0');
-      setResult({ ok: true, text: `${selectedPlan.name} (${formatINR(selectedPlan.priceINR)}) activated! Unlimited contact reveals unlocked.` });
+      onClose();
+      window.dispatchEvent(new Event('tn-login'));
       return;
     }
     setBusy(true);
@@ -93,7 +92,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
   const currentPlans = audience === 'BUYER' ? BUYER_SUBSCRIPTION_PLANS : SELLER_SUBSCRIPTION_PLANS;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-navy-950/80 backdrop-blur-md overflow-y-auto">
+    <div role="dialog" aria-label="Subscription plans" className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-4 bg-navy-950/80 backdrop-blur-md overflow-y-auto">
       <div className="bg-cream-50 w-full max-w-4xl rounded-3xl p-5 sm:p-8 border border-navy-900/15 shadow-2xl relative max-h-[94vh] overflow-y-auto text-navy-900 my-auto">
         <button type="button" onClick={onClose} className="absolute top-4 right-4 p-2 rounded-full hover:bg-cream-200 text-navy-900 cursor-pointer" aria-label="Close modal">
           <X className="w-5 h-5" />
@@ -144,7 +143,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 bg-white rounded-2xl border border-navy-900/10">
           <div><span className="text-xs text-navy-700">Selected: </span><span className="font-extrabold text-navy-900">{selectedPlan.name}</span><span className="text-xs text-orange-600 font-bold ml-2">{selectedPlan.priceINR === 0 ? '(Free)' : `${formatINR(selectedPlan.priceINR)} plus applicable taxes`}</span></div>
           <button type="button" onClick={subscribe} disabled={busy} className="disabled:opacity-60 px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-extrabold rounded-xl text-xs cursor-pointer transition-colors">
-            {busy ? 'Please wait…' : selectedPlan.priceINR === 0 ? 'Select free plan' : 'Subscribe'}
+            {busy ? 'Please wait…' : !api.getToken() ? 'Login to subscribe' : selectedPlan.priceINR === 0 ? 'Select free plan' : 'Subscribe'}
           </button>
         </div>
         {result && (
@@ -153,7 +152,6 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
           </p>
         )}
       </div>
-    </div>,
-    document.body
-  );
+    </div>
+, document.body);
 };

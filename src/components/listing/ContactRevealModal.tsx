@@ -20,23 +20,14 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
   const [revealed, setRevealed] = useState(false);
   const [revealedPhone, setRevealedPhone] = useState('');
   const [contactError, setContactError] = useState('');
-  const [revealsLeft, setRevealsLeft] = useState(3);
+  const [revealsLeft, setRevealsLeft] = useState(2);
 
   if (!isOpen) return null;
 
   const handleReveal = async () => {
     setContactError('');
     if (!api.getToken()) {
-      const used = Number(localStorage.getItem('tn_free_trials_used') || '0');
-      if (used >= 2) {
-        setContactError('2 free trials used. Please subscribe to unlock unlimited contacts.');
-        onOpenSubscriptionModal();
-        return;
-      }
-      localStorage.setItem('tn_free_trials_used', String(used + 1));
-      setRevealedPhone(listing.sellerPhone || '+91 98765 43210');
-      setRevealsLeft(Math.max(0, 2 - (used + 1)));
-      setRevealed(true);
+      window.dispatchEvent(new Event('tn-login'));
       return;
     }
     try {
@@ -107,7 +98,7 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
               <div className="flex items-center justify-between font-bold mb-1">
                 <span>Account Reveal Allowance:</span>
                 <span className="px-2 py-0.5 bg-orange-500 text-white rounded-full text-[10px]">
-                  3 free reveals per month
+                  2 free reveals per month
                 </span>
               </div>
               <p className="text-[11px] text-navy-700">

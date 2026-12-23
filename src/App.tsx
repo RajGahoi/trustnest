@@ -1,5 +1,5 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
-import { AmbientBackground, ScrollProgress } from './components/motion/Ambient';
+
 import { PageTransition } from './components/motion/PageTransition';
 import { Navbar } from './components/layout/Navbar';
 import { MobileBottomNav } from './components/layout/MobileBottomNav';
@@ -34,6 +34,7 @@ import { store } from './mock/store';
 import { ShieldAlert, Home } from 'lucide-react';
 
 export function App() {
+  const [, refreshInventory] = useState(0);
   const [currentRoute, setCurrentRoute] = useState<string>('home');
   const [activeListing, setActiveListing] = useState<Listing | null>(null);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
@@ -125,7 +126,13 @@ export function App() {
 
   useEffect(() => {
     syncRouteFromHash();
-    store.syncWithBackend();
+    let active = true;
+    store.syncWithBackend().then(() => {
+      if (!active) return;
+      refreshInventory(n => n+1);
+      if (window.location.hash.startsWith('#listing/')) syncRouteFromHash();
+      window.dispatchEvent(new Event('storage'));
+    });
     window.addEventListener('hashchange', syncRouteFromHash);
     window.addEventListener('popstate', syncRouteFromHash);
     return () => {
@@ -234,7 +241,7 @@ export function App() {
       return (
         <PostWizardPage
           onSuccess={newListing => {
-            addToast('success', 'Listing Verification Submitted!', 'Your listing passed initial trust checks and is live.');
+            addToast('success', 'Listing Verification Submitted!', 'Your listing has been submitted for review.');
             handleOpenListingDetail(newListing);
           }}
           onCancel={() => handleNavigate('home')}
@@ -333,8 +340,6 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-cream-100 flex flex-col justify-between selection:bg-orange-500 selection:text-white">
-      <ScrollProgress />
-      <AmbientBackground />
 
       {/* Top Navbar */}
       <Navbar
@@ -361,10 +366,10 @@ export function App() {
       <Footer onNavigate={handleNavigate} />
 
       {/* Mobile Bottom Bar Navigation */}
-      <MobileBottomNav
+      {currentRoute !== 'listing-detail' && <MobileBottomNav
         currentRoute={currentRoute}
         onNavigate={handleNavigate}
-      />
+      />}
 
       {/* Expandable Search Modal */}
       {searchModalOpen && (

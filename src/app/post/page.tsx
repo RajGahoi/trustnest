@@ -58,7 +58,13 @@ export const PostWizardPage: React.FC<PostWizardProps> = ({ onSuccess, onCancel 
     setUploadedImages([...uploadedImages, nextImg]);
   };
 
+  const [submitError, setSubmitError] = useState('');
   const handleSubmitListing = async () => {
+    setSubmitError('');
+    if (!api.getToken()) {
+      window.dispatchEvent(new Event('tn-login'));
+      return;
+    }
     const listingPayload = {
       title: title || `Verified ${activeCategoryObj.name} Listing`,
       description: description || 'Verified high quality listing posted on TrustNest.',
@@ -85,7 +91,8 @@ export const PostWizardPage: React.FC<PostWizardProps> = ({ onSuccess, onCancel 
     try {
       newListing = await api.createListing(listingPayload);
     } catch (e) {
-      newListing = store.createListing(listingPayload);
+      setSubmitError(e instanceof Error ? e.message : 'Unable to save listing. Please try again.');
+      return;
     }
 
     try {
@@ -286,6 +293,10 @@ export const PostWizardPage: React.FC<PostWizardProps> = ({ onSuccess, onCancel 
                   <label className="flex items-end gap-2 pb-2.5 text-xs font-semibold text-navy-700 cursor-pointer">
                     <input type="checkbox" checked={Boolean(dynamicAttrs.roadFacing)} onChange={e => handleAttrChange('roadFacing', e.target.checked)} className="accent-orange-500 w-4 h-4" />
                     Road facing
+                  </label>
+                  <label className="flex items-center gap-2 text-xs font-semibold">
+                    <input type="checkbox" checked={Boolean(dynamicAttrs.vastuCompliant)} onChange={e => handleAttrChange('vastuCompliant', e.target.checked)} />
+                    Vastu compliant (seller declaration)
                   </label>
                 </div>
                 <label className="block text-xs font-semibold text-navy-700 mt-4 mb-2">Amenities</label>
@@ -545,13 +556,14 @@ export const PostWizardPage: React.FC<PostWizardProps> = ({ onSuccess, onCancel 
               Back
             </button>
 
+            {submitError && <p role="alert" className="text-red-700">{submitError}</p>}
             <button
               type="button"
               onClick={handleSubmitListing}
               className="px-8 py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-extrabold rounded-2xl text-sm shadow-orange-glow flex items-center gap-2 cursor-pointer"
             >
               <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
-              <span>Submit & Calculate Trust Score</span>
+              <span>Submit for review</span>
             </button>
           </div>
         </div>

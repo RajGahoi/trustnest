@@ -60,7 +60,7 @@ class ApiService {
     }
   }
 
-  private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  private async request<T>(endpoint: string, options: RequestInit = {}, includePagination = false): Promise<T> {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       ...(options.headers as Record<string, string> || {})
@@ -82,6 +82,7 @@ class ApiService {
         throw new Error(json.error?.message || `API request failed with status ${response.status}`);
       }
 
+      if (includePagination) return json;
       return json.data !== undefined ? json.data : json;
     } catch (err: any) {
       console.warn(`[API] Network or server error on ${endpoint}:`, err.message);
@@ -90,10 +91,10 @@ class ApiService {
   }
 
   // --- Auth Endpoints ---
-  public async login(email: string, password: string): Promise<{ user: AuthUser; token: string }> {
+  public async login(email: string, password: string, googleCredential?: string): Promise<{ user: AuthUser; token: string }> {
     const data = await this.request<{ user: AuthUser; token: string }>('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ email, password, googleCredential })
     });
     this.setSession(data.token, data.user);
     return data;
@@ -159,11 +160,8 @@ class ApiService {
     if (params.status) queryParts.push(`status=${encodeURIComponent(params.status)}`);
 
     const queryString = queryParts.length > 0 ? `?${queryParts.join('&')}` : '';
-    const res = await this.request<any>(`/listings${queryString}`);
-    return {
-      listings: res,
-      pagination: (res as any).pagination || { page: 1, limit: 12, total: res.length || 0, totalPages: 1 }
-    };
+    const res = await this.request<{data: Listing[]; pagination: Pagination}>(`/listings${queryString}`, {}, true);
+    return { listings: res.data, pagination: res.pagination };
   }
 
   public async getCities(): Promise<Array<{ city: string; count: number }>> {

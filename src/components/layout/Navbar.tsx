@@ -1,3 +1,4 @@
+import { SubscriptionModal } from '../monetization/SubscriptionModal';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck, Search, Heart, PlusCircle, UserCheck, Menu, X, MessageSquare, Briefcase, Settings, UserPlus, KeyRound, Scale, HelpCircle, Globe, MapPin, Eye, EyeOff } from 'lucide-react';
@@ -32,8 +33,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [loginMethod, setLoginMethod] = useState<'email' | 'phone'>('email');
   const [loginPhone, setLoginPhone] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
-  const [otpCode, setOtpCode] = useState('');
   const [registerName, setRegisterName] = useState('');
   const [registerEmail, setRegisterEmail] = useState('');
   const [registerPhone, setRegisterPhone] = useState('');
@@ -84,72 +83,49 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   }, []);
 
-  const handleManualLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!loginEmail || !loginPassword) return;
+  const [plans, setPlans] = useState(false);
+  useEffect(() => {
+    const open = () => { setAuthTab('login'); setAuthError(''); setRoleModalOpen(true); };
+    window.addEventListener('tn-login', open);
+    return () => window.removeEventListener('tn-login', open);
+  }, []);
+
+  const signIn = async (identifier: string, password: string, credential?: string) => {
     setAuthLoading(true);
     setAuthError('');
     try {
-      const result = await api.login(loginEmail, loginPassword);
-      setAuthUser(result.user);
-      store.setRole(result.user.role as UserRole);
+      const { user } = await api.login(identifier, password, credential);
+      setAuthUser(user);
+      store.setRole(user.role as UserRole);
+      setLoginPassword('');
       setRoleModalOpen(false);
-    } catch (err: any) {
-      // Fallback for static GitHub Pages when backend is offline
-      const demoUser = {
-        id: 'user-' + Date.now(),
-        name: loginEmail.split('@')[0],
-        email: loginEmail,
-        role: 'USER' as UserRole,
-      };
-      localStorage.setItem('tn_demo_user', JSON.stringify(demoUser));
-      setAuthUser(demoUser as any);
-      store.setRole('USER');
-      setRoleModalOpen(false);
-    } finally {
-      setAuthLoading(false);
-    }
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Sign in failed');
+    } finally { setAuthLoading(false); }
   };
-
-  const handleGoogleLogin = () => {
-    const googleUser = {
-      id: 'google-' + Date.now(),
-      name: 'Google User',
-      email: 'user@gmail.com',
-      role: 'USER' as UserRole,
-    };
-    localStorage.setItem('tn_demo_user', JSON.stringify(googleUser));
-    setAuthUser(googleUser as any);
-    store.setRole('USER');
-    setRoleModalOpen(false);
-  };
-
-  const handlePhoneLogin = (e: React.FormEvent) => {
+  const handleManualLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!loginPhone.trim()) return;
-    if (!otpSent) {
-      setOtpSent(true);
-      setAuthError('');
-      return;
-    }
-    if (otpCode.trim().length < 4) {
-      setAuthError('Enter the 4-digit OTP (e.g. 1234).');
-      return;
-    }
-    const phoneUser = {
-      id: 'phone-' + Date.now(),
-      name: `+91 ${loginPhone.replace(/\D/g, '').slice(-10)}`,
-      email: `${loginPhone.replace(/\D/g, '').slice(-10)}@phone.trustnest.in`,
-      phone: loginPhone,
-      role: 'USER' as UserRole,
-    };
-    localStorage.setItem('tn_demo_user', JSON.stringify(phoneUser));
-    setAuthUser(phoneUser as any);
-    store.setRole('USER');
-    setOtpSent(false);
-    setOtpCode('');
-    setRoleModalOpen(false);
+    void signIn(loginMethod === 'phone' ? loginPhone : loginEmail, loginPassword);
   };
+  const googleId = (import.meta as any).env.VITE_GOOGLE_CLIENT_ID;
+  useEffect(() => {
+    if (!googleId || !roleModalOpen || authTab !== 'login' || authUser) return;
+    const target = document.getElementById('google-login');
+    if (!target) return;
+    const render = () => {
+      if (!target.isConnected) return;
+      const gis = (window as any).google.accounts.id;
+      gis.initialize({ client_id: googleId, callback: ({credential}: {credential:string}) => signIn('', '', credential) });
+      gis.renderButton(target, {theme: 'outline', size: 'large'});
+    };
+    if ((window as any).google?.accounts?.id) return render();
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.onload = render;
+    script.onerror = () => setAuthError('Google could not load. Use email or phone.');
+    document.head.append(script);
+    return () => script.remove();
+  }, [roleModalOpen, authTab, authUser]);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -218,7 +194,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           scrolled ? 'glass-nav py-3 border-b border-navy-900/10 shadow-sm' : 'bg-transparent py-5'
         }`}
       >
-        <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
+        <div className="w-full max-w-[1700px] mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
           {/* Brand Logo & 99acres Location Dropdown */}
           <div className="flex items-center gap-2 sm:gap-3">
             <a
@@ -231,10 +207,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
               <div>
                 <div className="flex items-center gap-1.5 leading-none">
-                  <span className="font-display text-2xl font-bold text-navy-900 tracking-tight">
+                  <span className="font-display text-base sm:text-xl font-bold text-navy-900 tracking-tight">
                     TrustNest
                   </span>
-                  <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 bg-orange-500 text-white rounded-md tracking-wider">
+                  <span className="hidden xl:inline text-[10px] font-extrabold uppercase px-1.5 py-0.5 bg-orange-500 text-white rounded-md tracking-wider">
                     {t('portalTag')}
                   </span>
                 </div>
@@ -273,7 +249,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Desktop Search Trigger */}
           <button
             onClick={onOpenSearch}
-            className="hidden md:flex items-center gap-3 px-4 py-2 bg-white/80 border border-navy-900/15 rounded-full shadow-sm text-navy-700 hover:border-orange-500 hover:bg-white transition-all w-44 xl:w-52 text-sm cursor-pointer"
+            className="hidden min-[1800px]:flex items-center gap-3 px-4 py-2 bg-white/80 border border-navy-900/15 rounded-full shadow-sm text-navy-700 hover:border-orange-500 hover:bg-white transition-all w-44 xl:w-52 text-sm cursor-pointer"
           >
             <Search className="w-4 h-4 text-orange-500 shrink-0" />
             <span className="text-navy-700/70 truncate">Search verified properties, cars, items...</span>
@@ -283,7 +259,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden 2xl:flex min-w-0 overflow-hidden whitespace-nowrap items-center gap-1 text-sm font-semibold text-navy-900">
+          <nav className="hidden min-[1500px]:flex min-w-0 overflow-x-auto whitespace-nowrap items-center gap-1 text-sm font-semibold text-navy-900">
             {navLinks.map(link => {
               const active = isLinkActive(link);
               return (
@@ -314,12 +290,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Right Action Cluster */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1 sm:gap-2">
             {/* Language Toggle */}
             <button
               type="button"
               onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cream-200 hover:bg-orange-500 hover:text-white text-navy-900 text-xs font-extrabold transition-all cursor-pointer border border-navy-900/10 shadow-xs"
+              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cream-200 hover:bg-orange-500 hover:text-white text-navy-900 text-xs font-extrabold transition-all cursor-pointer border border-navy-900/10 shadow-xs"
               title={language === 'en' ? 'Switch website to Hindi / हिन्दी में देखें' : 'Switch website to English'}
               aria-label="Toggle language"
             >
@@ -328,7 +304,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             {/* Notification Center */}
-            <NotificationCenter onNavigate={onNavigate} />
+            <div className="hidden lg:block"><NotificationCenter onNavigate={onNavigate} /></div>
 
             {/* Property Comparison Shortcut */}
             {compareListings.length > 0 && (
@@ -350,7 +326,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => setHelpOpen(true)}
-              className="hidden sm:flex p-2.5 rounded-full hover:bg-cream-200 text-navy-900 transition-colors cursor-pointer"
+              className="hidden lg:flex p-2.5 rounded-full hover:bg-cream-200 text-navy-900 transition-colors cursor-pointer"
               aria-label="Help & Knowledge Base"
               title="Help & FAQs"
             >
@@ -361,7 +337,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <a
               href="#messages"
               onClick={(e) => handleLinkClick(e, 'messages')}
-              className={`relative p-2.5 rounded-full hover:bg-cream-200 text-navy-900 transition-colors cursor-pointer ${
+              className={`hidden lg:flex relative p-2.5 rounded-full hover:bg-cream-200 text-navy-900 transition-colors cursor-pointer ${
                 currentRoute === 'messages' ? 'bg-orange-500/15 text-orange-500 ring-2 ring-orange-500/30' : ''
               }`}
               aria-label="Messages"
@@ -387,7 +363,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <a
               href="#favorites"
               onClick={(e) => handleLinkClick(e, 'favorites')}
-              className={`relative p-2.5 rounded-full hover:bg-cream-200 text-navy-900 transition-colors cursor-pointer ${
+              className={`hidden lg:flex relative p-2.5 rounded-full hover:bg-cream-200 text-navy-900 transition-colors cursor-pointer ${
                 currentRoute === 'favorites' ? 'bg-orange-500/15 text-orange-500 ring-2 ring-orange-500/30' : ''
               }`}
               aria-label="Favorites"
@@ -401,22 +377,22 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </a>
 
-            {/* Sign-in entry point */}
+            <button className="text-xs font-bold text-orange-700 cursor-pointer" onClick={() => setPlans(true)}>Plans</button>
             <button
               type="button"
               onClick={() => { setAuthTab('login'); setAuthError(''); setRoleModalOpen(true); }}
-              className="hidden sm:flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 bg-cream-200 text-navy-900 border border-navy-900/15 rounded-full text-xs font-bold hover:bg-cream-300 transition-colors cursor-pointer"
+              className="flex items-center gap-1 whitespace-nowrap px-2 py-1.5 bg-cream-200 text-navy-900 border border-navy-900/15 rounded-full text-xs font-bold hover:bg-cream-300 transition-colors cursor-pointer"
               aria-label={authUser ? 'Account settings' : 'Sign in'}
             >
               <UserCheck className="w-3.5 h-3.5 text-orange-500" />
-              <span>{authUser ? authUser.name : 'Sign in'}</span>
+              <span>{authUser ? 'Account' : 'Login'}</span>
             </button>
 
             {/* Post Listing CTA (99acres FREE badge style) */}
             <a
               href="#post"
               onClick={(e) => handleLinkClick(e, 'post')}
-              className="flex items-center gap-1.5 whitespace-nowrap px-3.5 sm:px-4 py-2 bg-navy-900 hover:bg-navy-950 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md transition-all cursor-pointer"
+              className="hidden xl:flex items-center gap-1.5 whitespace-nowrap px-3.5 sm:px-4 py-2 bg-navy-900 hover:bg-navy-950 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md transition-all cursor-pointer"
             >
               <PlusCircle className="w-3.5 h-3.5 text-orange-400 stroke-[2.5]" />
               <span className="hidden sm:inline">{language === 'hi' ? 'प्रॉपर्टी पोस्ट करें' : 'Post property'}</span>
@@ -430,7 +406,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="2xl:hidden p-2 rounded-xl text-navy-900 hover:bg-cream-200"
+              className="p-2 rounded-xl text-navy-900 hover:bg-cream-200"
               aria-label="Open Menu"
             >
               <Menu className="w-6 h-6" />
@@ -440,8 +416,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="2xl:hidden bg-cream-50 border-b border-navy-900/10 p-4 space-y-3 animate-fadeIn shadow-lg absolute top-0 left-0 right-0 z-50">
-            <div className="flex justify-end pb-2">
+          <div className="bg-cream-50 border-b border-navy-900/10 p-4 space-y-3 animate-fadeIn shadow-lg absolute top-0 left-0 right-0 z-50 max-h-[95dvh] overflow-auto">
+            <div className="flex justify-between pb-2"><a href="#post" onClick={()=>setMobileMenuOpen(false)}>Post property</a><button onClick={()=>setLanguage(language === "hi" ? "en" : "hi")}>English / हिन्दी</button>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
@@ -529,8 +505,9 @@ export const Navbar: React.FC<NavbarProps> = ({
       </header>
 
       {/* Account access modal */}
+      <SubscriptionModal isOpen={plans} onClose={() => setPlans(false)} defaultAudience="BUYER" />
       {roleModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-md">
           <div className="bg-cream-50 w-full max-w-lg rounded-3xl p-6 border border-navy-900/10 shadow-trust relative max-h-[90vh] overflow-y-auto">
             <button
               type="button"
@@ -607,19 +584,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {authTab === 'login' && (
               <div className="space-y-4">
-                <button
-                  type="button"
-                  onClick={handleGoogleLogin}
-                  className="w-full py-2.5 px-4 bg-white hover:bg-gray-50 border border-navy-900/15 text-navy-900 font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-2"
-                >
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
-                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
-                  </svg>
-                  Continue with Google
-                </button>
+                <div id="google-login">{!googleId && <p className="text-xs text-center">Google sign-in unavailable. Use email or phone.</p>}</div>
 
                 <div className="flex items-center gap-2 text-[11px] text-navy-600">
                   <div className="flex-1 h-px bg-navy-900/10" />
@@ -687,7 +652,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </button>
                   </form>
                 ) : (
-                  <form onSubmit={handlePhoneLogin} className="space-y-3">
+                  <form onSubmit={handleManualLogin} className="space-y-3">
                     <div>
                       <label className="block text-[11px] font-bold text-navy-800 mb-1">Mobile Number</label>
                       <input
@@ -699,24 +664,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                         className="w-full px-3.5 py-2.5 bg-white border border-navy-900/15 rounded-xl text-xs font-medium text-navy-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
                       />
                     </div>
-                    {otpSent && (
-                      <div>
-                        <label className="block text-[11px] font-bold text-navy-800 mb-1">Enter OTP (demo: 1234)</label>
-                        <input
-                          type="text"
-                          required
-                          placeholder="1234"
-                          value={otpCode}
-                          onChange={e => setOtpCode(e.target.value)}
-                          className="w-full px-3.5 py-2.5 bg-white border border-navy-900/15 rounded-xl text-xs font-medium text-navy-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                        />
-                      </div>
-                    )}
+                    <input required aria-label="Password" type="password" placeholder="Password" className="w-full border rounded-xl p-3 text-sm" value={loginPassword} onChange={e => setLoginPassword(e.target.value)} />
                     <button
                       type="submit"
                       className="w-full py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs rounded-xl shadow-orange-glow transition-all cursor-pointer flex items-center justify-center gap-2"
                     >
-                      {otpSent ? 'Verify OTP & Sign In' : 'Send OTP'}
+                      Sign in with phone
                     </button>
                   </form>
                 )}

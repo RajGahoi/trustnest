@@ -47,7 +47,7 @@ export const PropertyQuickViewModal: React.FC<PropertyQuickViewModalProps> = ({
   const handleRevealPhone = async () => {
     setContactError('');
     if (!api.getToken()) {
-      setContactError('Sign in to request seller contact details.');
+      window.dispatchEvent(new Event('tn-login'));
       return;
     }
     try {

@@ -19,7 +19,10 @@ export class AuthController {
   public static async login(req: Request, res: Response, next: NextFunction) {
     try {
       const { email, password } = req.body;
-      const result = await AuthService.login({ email, password }, { userAgent: req.get('user-agent') || '', ip: req.ip || '' });
+      const meta = { userAgent: req.get('user-agent') || '', ip: req.ip || '' };
+      const result = req.body.googleCredential
+        ? await AuthService.googleLogin(req.body.googleCredential, meta)
+        : await AuthService.login({ email, password }, meta);
 
       res.status(200).json({
         success: true,

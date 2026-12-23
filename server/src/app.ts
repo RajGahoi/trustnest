@@ -76,7 +76,6 @@ app.use('/api/v1/saved-searches', savedSearchRouter);
 app.use('/api/v1/pages', pagesRouter);
 app.use('/seo', seoRouter);
 
-import path from 'node:path';
 import fs from 'node:fs';
 
 // Serve built frontend (dist/) when present (e.g. Railway / Docker production)

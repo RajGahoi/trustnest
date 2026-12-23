@@ -64,7 +64,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
 
   // Auto-scroll billboard slides every 4.5s
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || BILLBOARD_SLIDES.length < 2) return;
 
     timerRef.current = setInterval(() => {
       setCurrentSlideIndex(prev => (prev + 1) % BILLBOARD_SLIDES.length);
@@ -238,7 +238,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
                   {/* Left Column: Developer Badge, Config & Starting Price */}
                   <div className="lg:col-span-4 text-center lg:text-left">
                     <div
-                      onClick={() => onNavigate(`search?q=${encodeURIComponent(slideItem.projectName)}`)}
+                      onClick={() => onNavigate('search')}
                       className="p-4 sm:p-5 rounded-2xl bg-black/40 hover:bg-black/55 backdrop-blur-md border border-white/20 hover:border-orange-500 shadow-2xl max-w-sm mx-auto lg:mx-0 transition-all cursor-pointer group/leftcard"
                       title={`View ${slideItem.projectName} Listings`}
                     >
@@ -276,13 +276,13 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
                   {/* Middle Column: Project Branding, Location & Architectural Render */}
                   <div className="lg:col-span-4 text-center flex flex-col items-center">
                     <div
-                      onClick={() => onNavigate(`search?q=${encodeURIComponent(slideItem.projectName)}`)}
+                      onClick={() => onNavigate('search')}
                       className="p-4 sm:p-5 rounded-2xl bg-black/45 border border-white/20 hover:border-orange-500 backdrop-blur-md w-full max-w-sm shadow-2xl transition-all cursor-pointer group/card"
                     >
                       <div className="flex items-center justify-center gap-2 mb-1.5">
                         <Sparkles className="w-4 h-4 text-[#F79A00]" />
                         <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#F79A00]">
-                          Featured Master Launch
+                          Property search
                         </span>
                       </div>
 
@@ -293,7 +293,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
                         {slideItem.projectName}
                       </h3>
                       <p className="text-xs sm:text-sm font-bold text-amber-200 mt-0.5 drop-shadow">
-                        BY {slideItem.developer.toUpperCase()}
+                        {slideItem.developer}
                       </p>
 
                       <p className="text-xs text-gray-100 mt-2 flex items-center justify-center gap-1">
@@ -309,7 +309,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
 
                       <div className="mt-3 pt-1">
                         <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#B86E00] hover:bg-red-700 text-white font-extrabold text-xs shadow-md transition-all">
-                          <span>Explore Project & Price</span>
+                          <span>Browse properties</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </span>
                       </div>
@@ -323,7 +323,7 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
           ))}
         </div>
 
-        {/* Circular Left Arrow (<) */}
+        {BILLBOARD_SLIDES.length > 1 && <>
         <button
           type="button"
           onClick={handlePrev}
@@ -343,8 +343,8 @@ export const NinetyNineAcresBillboardHero: React.FC<NinetyNineAcresBillboardHero
           <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]" />
         </button>
 
-        {/* Bottom Slide Progress Dots */}
-        <div className="absolute bottom-16 sm:bottom-20 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+        </>}
+        <div className={BILLBOARD_SLIDES.length < 2 ? "hidden" : "absolute bottom-16 sm:bottom-20 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2"}>
           {BILLBOARD_SLIDES.map((s, idx) => (
             <button
               key={s.id}

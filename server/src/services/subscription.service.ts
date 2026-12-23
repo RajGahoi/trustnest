@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 
 /** Authoritative plan catalog: the client never decides price or limits. Keep in sync with src/domain/monetization/plans.ts */
 export const PLANS: Record<string, { name: string; priceINR: number; durationDays: number; revealsLimit: number }> = {
-  BUYER_FREE: { name: 'Free Buyer Allowance', priceINR: 0, durationDays: 365, revealsLimit: 3 },
+  BUYER_FREE: { name: 'Free Buyer Allowance', priceINR: 0, durationDays: 365, revealsLimit: 2 },
   BUYER_WEEKLY: { name: 'Weekly Active Buyer Pass', priceINR: 299, durationDays: 7, revealsLimit: 25 },
   BUYER_MONTHLY: { name: 'Monthly Property Hunter Pro', priceINR: 899, durationDays: 30, revealsLimit: 100 },
   BUYER_PREMIUM: { name: 'Annual Elite VIP Pass', priceINR: 2999, durationDays: 365, revealsLimit: 9999 },

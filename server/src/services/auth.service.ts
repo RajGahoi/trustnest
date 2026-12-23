@@ -1,3 +1,4 @@
+import { OAuth2Client } from 'google-auth-library';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { randomUUID } from 'node:crypto';
@@ -103,6 +104,20 @@ export class AuthService {
     return { user, token };
   }
 
+  public static async googleLogin(credential: string, meta: SessionMeta) {
+    const audience = process.env.GOOGLE_CLIENT_ID;
+    if (!audience) throw new AppError('Google sign-in is unavailable.', 503, 'GOOGLE_DISABLED');
+    const ticket = await new OAuth2Client().verifyIdToken({ idToken: credential, audience }).catch(() => null);
+    const identity = ticket?.getPayload();
+    if (!identity?.email_verified || !identity.email?.endsWith('@gmail.com')) {
+      throw new AppError('Use a verified Gmail account or sign in with a password.', 401, 'INVALID_GOOGLE');
+    }
+    const row = getDatabase().prepare('SELECT id FROM users WHERE email = ?').get(identity.email.toLowerCase()) as {id:string} | undefined;
+    if (!row) throw new AppError('Register with this Gmail address first.', 401, 'REGISTRATION_REQUIRED');
+    const user = AuthService.getUserById(row.id);
+    return { user, token: AuthService.issueSession(user, meta) };
+  }
+
   public static async login(credentials: {
     email: string;
     password: string;
@@ -110,10 +125,14 @@ export class AuthService {
     const db = getDatabase();
     const normalizedEmail = credentials.email.trim().toLowerCase();
 
-    const userRow = db.prepare(`
+    const phone = normalizedEmail.replace(/[^0-9]/g, '').slice(-10);
+    const byPhone = !normalizedEmail.includes('@') && /^[6-9][0-9]{9}$/.test(phone);
+    const match = byPhone ? "replace(replace(replace(phone, ' ', ''), '-', ''), '+', '') IN (?, ?)" : 'email = ?';
+    const rows = db.prepare(`
       SELECT id, email, password_hash, name, phone, role, avatar_url, verified_status, created_at
-      FROM users WHERE email = ?
-    `).get(normalizedEmail) as any;
+      FROM users WHERE ${match} LIMIT 2
+    `).all(...(byPhone ? [phone, "91" + phone] : [normalizedEmail])) as any[];
+    const userRow = rows.length === 1 ? rows[0] : null;
 
     if (!userRow) {
       throw new AppError('Invalid email or password.', 401, 'INVALID_CREDENTIALS');

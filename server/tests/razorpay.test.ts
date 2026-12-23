@@ -49,7 +49,7 @@ describe('Razorpay checkout', () => {
     expect(bad.status).toBe(402);
     const none = await request(app).post('/api/v1/subscriptions/confirm').set(auth).send({ subscriptionId: id });
     expect(none.status).toBe(402);
-    expect((await request(app).get('/api/v1/subscriptions/me').set(auth)).body.data.revealAllowance).toBe(3);
+    expect((await request(app).get('/api/v1/subscriptions/me').set(auth)).body.data.revealAllowance).toBe(2);
     const sig = crypto.createHmac('sha256', SECRET).update('order_TEST123|pay_1').digest('hex');
     const ok = await request(app).post('/api/v1/subscriptions/confirm').set(auth).send({ subscriptionId: id, razorpay_payment_id: 'pay_1', razorpay_signature: sig });
     expect(ok.body.data.status).toBe('ACTIVE');

@@ -12,7 +12,7 @@ interface SellerCardProps {
 export const SellerCard: React.FC<SellerCardProps> = ({ listing, onOpenChat, onOpenSubscriptionModal }) => {
   const [phoneRevealed, setPhoneRevealed] = useState(false);
   const [revealedPhone, setRevealedPhone] = useState('');
-  const [revealsLeft, setRevealsLeft] = useState(3);
+  const [revealsLeft, setRevealsLeft] = useState(2);
   const [contactError, setContactError] = useState('');
   const [showLeadModal, setShowLeadModal] = useState(false);
 
@@ -20,12 +20,13 @@ export const SellerCard: React.FC<SellerCardProps> = ({ listing, onOpenChat, onO
   // Form states
   const [buyerName, setBuyerName] = useState('');
   const [buyerPhone, setBuyerPhone] = useState('');
+  const [leadError, setLeadError] = useState("");
   const [leadSuccess, setLeadSuccess] = useState(false);
 
   const handleRevealPhone = async () => {
     setContactError('');
     if (!api.getToken()) {
-      setContactError('Sign in to request seller contact details.');
+      window.dispatchEvent(new Event('tn-login'));
       return;
     }
     try {
@@ -42,6 +43,7 @@ export const SellerCard: React.FC<SellerCardProps> = ({ listing, onOpenChat, onO
 
   const handleLeadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLeadError("");
     if (!buyerName || !buyerPhone) return;
 
     try {
@@ -51,15 +53,11 @@ export const SellerCard: React.FC<SellerCardProps> = ({ listing, onOpenChat, onO
         buyerPhone,
         buyerEmail: api.getCurrentUser()?.email || '',
         message: 'Enquired via Seller Card form',
-        channel: 'CHAT'
+        channel: 'EMAIL'
       });
     } catch {
-      // Static hosting fallback: open pre-filled email enquiry
-      const subject = encodeURIComponent(`Property Enquiry: ${listing.title} (${listing.formattedPrice})`);
-      const body = encodeURIComponent(
-        `Hello ${listing.sellerName},\n\nI am interested in "${listing.title}" (${listing.location.locality}, ${listing.location.city}).\n\nName: ${buyerName}\nPhone: ${buyerPhone}\n\nPlease contact me.`
-      );
-      window.location.href = `mailto:support@trustnest.in?subject=${subject}&body=${body}`;
+      setLeadError('We could not save your enquiry. Please try again.');
+      return;
     }
 
     setLeadSuccess(true);
@@ -92,7 +90,7 @@ export const SellerCard: React.FC<SellerCardProps> = ({ listing, onOpenChat, onO
               </span>
               <span className="flex items-center gap-1 text-orange-500 font-semibold">
                 <Star className="w-3.5 h-3.5 fill-orange-500" />
-                {listing.sellerRating} (Verified Seller)
+                {listing.sellerRating} {listing.sellerVerified && '(Verified Seller)'}
               </span>
             </div>
           </div>
@@ -141,27 +139,29 @@ export const SellerCard: React.FC<SellerCardProps> = ({ listing, onOpenChat, onO
 
           <button
             type="button"
-            onClick={onOpenChat || (() => setShowLeadModal(true))}
+            onClick={() => setShowLeadModal(true)}
             className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-orange-500 text-white font-bold rounded-2xl text-sm shadow-orange-glow hover:bg-orange-600 transition-colors cursor-pointer"
           >
             <MessageSquare className="w-4 h-4" />
-            <span>Send Message</span>
+            <span>Email enquiry</span>
           </button>
         </div>
       </div>
 
+      {onOpenChat && <button type="button" onClick={onOpenChat} className="text-sm font-bold underline mt-3">Message seller</button>}
       {/* Enquiry Modal */}
       {showLeadModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-md">
           <div className="bg-cream-50 w-full max-w-md rounded-3xl p-6 border border-navy-900/10 shadow-trust relative">
-            <h3 className="text-xl font-bold text-navy-900 mb-1">Contact Verified Seller</h3>
+            <h3 className="text-xl font-bold text-navy-900 mb-1">Email enquiry</h3>
             <p className="text-xs text-navy-700 mb-4">
               Your details will be protected and securely transmitted to {listing.sellerName}.
             </p>
 
+            {leadError && <p role="alert" className="text-red-700">{leadError}</p>}
             {leadSuccess ? (
               <div className="p-4 bg-trust-green/10 text-trust-green rounded-2xl font-bold text-center text-sm border border-trust-green/30">
-                Enquiry sent! The seller will reach out shortly.
+                Enquiry saved.
               </div>
             ) : (
               <form onSubmit={handleLeadSubmit} className="space-y-3">

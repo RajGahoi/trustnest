@@ -41,6 +41,11 @@ describe('account flow', () => {
     const bad = await request(app).post('/api/v1/auth/login').send({ email, password: 'wrong-password' });
     expect(bad.status).toBe(401);
   });
+  it('accepts the registered phone and password and rejects a wrong password', async () => {
+    const login = (password: string) => request(app).post('/api/v1/auth/login').send({ email: '+91 98765 43210', password });
+    expect((await login('wrong')).status).toBe(401);
+    expect((await login('Str0ngPass!234')).body.data.user.email).toBe(email);
+  });
   it('blocks contact reveal when logged out', async () => {
     const r = await request(app).post(`/api/v1/listings/${listingId.split(',')[0]}/contact`);
     expect(r.status).toBe(401);
@@ -70,17 +75,17 @@ describe('sessions', () => {
 });
 
 describe('free trial limit + subscription', () => {
-  it('allows 3 free reveals, is idempotent per listing, then returns 402', async () => {
+  it('allows 2 free reveals, is idempotent per listing, then returns 402', async () => {
     const ids = listingId.split(',');
     const auth = { Authorization: `Bearer ${token}` };
-    for (const id of ids.slice(0, 3)) {
+    for (const id of ids.slice(0, 2)) {
       const r = await request(app).post(`/api/v1/listings/${id}/contact`).set(auth);
       expect(r.status).toBe(200);
     }
     const again = await request(app).post(`/api/v1/listings/${ids[0]}/contact`).set(auth);
     expect(again.status).toBe(200); // same listing: does not use allowance
-    const fourth = await request(app).post(`/api/v1/listings/${ids[3]}/contact`).set(auth);
-    expect(fourth.status).toBe(402);
+    const third = await request(app).post(`/api/v1/listings/${ids[2]}/contact`).set(auth);
+    expect(third.status).toBe(402);
   });
   it('upgrades via checkout + confirm and lifts the limit', async () => {
     const auth = { Authorization: `Bearer ${token}` };
@@ -92,8 +97,8 @@ describe('free trial limit + subscription', () => {
     const mine = await request(app).get('/api/v1/subscriptions/me').set(auth);
     expect(mine.body.data.revealAllowance).toBe(100);
     const ids = listingId.split(',');
-    const fourth = await request(app).post(`/api/v1/listings/${ids[3]}/contact`).set(auth);
-    expect(fourth.status).toBe(200);
+    const third = await request(app).post(`/api/v1/listings/${ids[3]}/contact`).set(auth);
+    expect(third.status).toBe(200);
   });
   it('rejects unknown plans and client-chosen prices', async () => {
     const r = await request(app).post('/api/v1/subscriptions/checkout').set({ Authorization: `Bearer ${token}` }).send({ planId: 'HACK', priceINR: 0 });

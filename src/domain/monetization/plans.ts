@@ -9,11 +9,11 @@ export const BUYER_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     durationDays: 365,
     features: [
       'Search 140+ verified properties',
-      '3 Free Seller Contact Reveals',
+      '2 Free Seller Contact Reveals',
       'In-App Persistent Messaging',
       'Save unlimited favorites'
     ],
-    contactRevealsLimit: 3,
+    contactRevealsLimit: 2,
     featuredListingsLimit: 0,
     instantAlerts: false,
     prioritySupport: false

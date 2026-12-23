@@ -1,3 +1,4 @@
+import { LivePropertyDemoModal } from '../../../components/listing/LivePropertyDemoModal';
 import { StickyContactBar } from '../../../components/listing/StickyContactBar';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -56,6 +57,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
   const [isFav, setIsFav] = useState(store.isFavorite(listing.id));
   const [copiedLink, setCopiedLink] = useState(false);
   const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [gallery, setGallery] = useState(false);
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [subModalOpen, setSubModalOpen] = useState(false);
   const [brochureModalOpen, setBrochureModalOpen] = useState(false);
@@ -268,6 +270,14 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
             <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight leading-snug">
               {listing.title}
             </h1>
+            <div className="flex flex-wrap items-center gap-2 my-3 text-xs font-bold">
+              <button className="rounded-xl px-4 py-2 bg-navy-900 text-white" onClick={() => setGallery(true)}>3D preview</button>
+              {listing.badges?.rera && <span>RERA Verified</span>}
+              {listing.badges?.owner && <span>Owner Verified</span>}
+              {listing.badges?.zeroBrokerage && <span>Zero Brokerage</span>}
+              {listing.attributes?.vastuCompliant === true && <span>Vastu compliant</span>}
+            </div>
+            <LivePropertyDemoModal listing={listing} isOpen={gallery} onClose={() => setGallery(false)} />
 
             <div className="flex items-center gap-2 text-sm text-navy-700 font-medium">
               <MapPin className="w-4 h-4 text-orange-500 shrink-0" />
@@ -349,7 +359,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
           ) : (
             <div className="p-4 bg-amber-soft/20 rounded-2xl border border-orange-500/20 text-xs text-navy-800 flex items-center justify-between">
               <div>
-                <strong>Ownership Structure:</strong> Individual Private Resale / Direct Freehold Title (Exempt from Multi-Unit Project RERA mandate).
+                <strong>Ownership Structure:</strong> Confirm title and RERA status with the seller.
               </div>
             </div>
           )}
@@ -422,26 +432,6 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                     </div>
                   </div>
                 )}
-              </div>
-
-              {/* Amenities & Infrastructure Highlights */}
-              <div className="pt-2">
-                <div className="text-xs font-bold text-navy-700 uppercase tracking-wider mb-2">Verified Amenities & Site Infrastructure:</div>
-                <div className="flex flex-wrap gap-2 text-xs">
-                  {[
-                    listing.attributes.roadWidth || 'Wide Access Road',
-                    listing.attributes.powerBackup || '24/7 Power Support',
-                    'Aadhaar / KYC Verified Seller',
-                    'Zero Title Encumbrances',
-                    'Demarcated Plot Boundary',
-                    'Heavy Vehicle Accessible'
-                  ].map((amenity, idx) => (
-                    <span key={idx} className="px-3 py-1.5 bg-white border border-navy-900/10 rounded-xl font-bold text-navy-900 flex items-center gap-1.5 shadow-xs">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-trust-green" />
-                      <span>{amenity}</span>
-                    </span>
-                  ))}
-                </div>
               </div>
 
               {/* Interactive Area Converter Tool */}
@@ -565,13 +555,13 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
         </div>
 
         {/* Right Sticky Column: Seller Card & Protected Contact */}
-        <div id="seller-card" className="lg:col-span-4 sticky top-28 space-y-6">
+        <div id="seller-card" className="lg:col-span-4 lg:sticky top-28 space-y-6">
           <SellerCard 
             listing={listing} 
             onOpenChat={() => {
               window.location.hash = '#messages';
             }}
-            onOpenSubscriptionModal={() => setSubModalOpen(true)}
+            onOpenSubscriptionModal={() => { setContactModalOpen(false); setSubModalOpen(true); }}
           />
 
           {/* DOWNLOAD BROCHURE CARD (EXACT MAGICBRICKS SCREENSHOT MATCH) */}
@@ -658,7 +648,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
         listing={listing}
         isOpen={contactModalOpen}
         onClose={() => setContactModalOpen(false)}
-        onOpenSubscriptionModal={() => setSubModalOpen(true)}
+        onOpenSubscriptionModal={() => { setContactModalOpen(false); setSubModalOpen(true); }}
       />
 
       <SubscriptionModal
@@ -673,7 +663,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
         onClose={() => setBrochureModalOpen(false)}
       />
 
-      <StickyContactBar listing={listing} onOpenSubscriptionModal={() => setSubModalOpen(true)} />
+      <StickyContactBar listing={listing} onOpenSubscriptionModal={() => { setContactModalOpen(false); setSubModalOpen(true); }} />
 
       {comparisonModalOpen && (
         <PropertyComparisonModal
