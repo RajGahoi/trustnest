@@ -141,7 +141,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
         </div>
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 bg-white rounded-2xl border border-navy-900/10">
-          <div><span className="text-xs text-navy-700">Selected: </span><span className="font-extrabold text-navy-900">{selectedPlan.name}</span><span className="text-xs text-orange-600 font-bold ml-2">{selectedPlan.priceINR === 0 ? '(Free)' : `${formatINR(selectedPlan.priceINR)} plus applicable taxes`}</span></div>
+          <div><span className="text-xs text-navy-700">Selected: </span><span className="font-extrabold text-navy-900">{selectedPlan.name}</span><span className="text-xs text-orange-600 font-bold ml-2">{selectedPlan.priceINR === 0 ? '(Free)' : `${formatINR(selectedPlan.priceINR)}`}</span></div>
           <button type="button" onClick={subscribe} disabled={busy} className="disabled:opacity-60 px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-extrabold rounded-xl text-xs cursor-pointer transition-colors">
             {busy ? 'Please wait…' : !api.getToken() ? 'Login to subscribe' : selectedPlan.priceINR === 0 ? 'Select free plan' : 'Subscribe'}
           </button>

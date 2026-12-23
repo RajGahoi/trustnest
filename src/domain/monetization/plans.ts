@@ -7,12 +7,7 @@ export const BUYER_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     audience: 'BUYER',
     priceINR: 0,
     durationDays: 365,
-    features: [
-      'Search 140+ verified properties',
-      '2 Free Seller Contact Reveals',
-      'In-App Persistent Messaging',
-      'Save unlimited favorites'
-    ],
+    features: ["2 free seller contacts per month","Save favorites","Compare properties"],
     contactRevealsLimit: 2,
     featuredListingsLimit: 0,
     instantAlerts: false,
@@ -24,12 +19,7 @@ export const BUYER_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     audience: 'BUYER',
     priceINR: 299,
     durationDays: 7,
-    features: [
-      '25 Direct Verified Seller Reveals',
-      'Instant WhatsApp & In-App Alerts',
-      'Price Drop & Market Trend Insights',
-      'Download Verified Document Summary'
-    ],
+    features: ["25 seller contacts","7 days of access"],
     contactRevealsLimit: 25,
     featuredListingsLimit: 0,
     instantAlerts: true,
@@ -42,12 +32,7 @@ export const BUYER_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     audience: 'BUYER',
     priceINR: 899,
     durationDays: 30,
-    features: [
-      '100 Direct Verified Seller Reveals',
-      'Priority RERA & Legal Status Alerts',
-      'Direct Concierge Callback Assistance',
-      'Compare Up to 10 Properties Side-by-Side'
-    ],
+    features: ["100 seller contacts","30 days of access"],
     contactRevealsLimit: 100,
     featuredListingsLimit: 0,
     instantAlerts: true,
@@ -59,12 +44,7 @@ export const BUYER_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     audience: 'BUYER',
     priceINR: 2999,
     durationDays: 365,
-    features: [
-      'Unlimited Seller Contact Reveals',
-      'Off-Market Pre-Launch Listings',
-      'Dedicated Real Estate Advisory Lead',
-      'Priority Support with 1-hr SLA'
-    ],
+    features: ["9,999 seller contacts per monthly allowance","365 days of access"],
     contactRevealsLimit: 9999,
     featuredListingsLimit: 0,
     instantAlerts: true,
@@ -79,12 +59,7 @@ export const SELLER_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     audience: 'SELLER',
     priceINR: 0,
     durationDays: 30,
-    features: [
-      '1 Active Property Listing',
-      'Standard 5-Dimension Trust Audit',
-      'Basic Lead Inbox',
-      '30 Days Validity'
-    ],
+    features: ["One active listing","30 days of access"],
     contactRevealsLimit: 0,
     featuredListingsLimit: 0,
     instantAlerts: false,
@@ -96,12 +71,7 @@ export const SELLER_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     audience: 'SELLER',
     priceINR: 499,
     durationDays: 14,
-    features: [
-      'Top-of-Search Category Sticky Badge',
-      'Highlighted Platinum Trust Shield',
-      '3x Higher Buyer Enquiries',
-      '14 Days Boost Duration'
-    ],
+    features: ["One featured listing","14 days of access"],
     contactRevealsLimit: 0,
     featuredListingsLimit: 1,
     instantAlerts: true,
@@ -114,12 +84,7 @@ export const SELLER_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     audience: 'SELLER',
     priceINR: 1499,
     durationDays: 30,
-    features: [
-      'Homepage Editorial Showcase',
-      'Instant WhatsApp Lead Forwarding',
-      'Verified RERA / Title Badge',
-      '30 Days Validity & Auto-Renewal'
-    ],
+    features: ["Three featured listings","30 days of access"],
     contactRevealsLimit: 0,
     featuredListingsLimit: 3,
     instantAlerts: true,
@@ -131,12 +96,7 @@ export const SELLER_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     audience: 'SELLER',
     priceINR: 4999,
     durationDays: 90,
-    features: [
-      'Up to 25 Verified Project Listings',
-      '5 Multi-Seat Agent CRM Logins',
-      'Lead Assignment & Status Pipeline',
-      'Dedicated Account Manager'
-    ],
+    features: ["Ten featured listings","90 days of access"],
     contactRevealsLimit: 0,
     featuredListingsLimit: 10,
     instantAlerts: true,
