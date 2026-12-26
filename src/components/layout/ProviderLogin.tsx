@@ -9,6 +9,13 @@ interface GoogleIdentity {
   initialize(options: {client_id:string; callback:(response:{credential:string}) => void}):void;
   renderButton(element:HTMLElement, options:Record<string,string>):void;
 }
+declare global { interface Window {
+  google?: {accounts:{id:GoogleIdentity}};
+} }
+
+// Google initializes once per page. Only a mounted form can handle its response.
+let googleClientId = '';
+let handleGoogleCredential: ((credential:string)=>void) | undefined;
 
 export function ProviderLogin({account,onSuccess}: Props) {
   const [providers,setProviders] = useState<{googleClientId:string;phoneOtp:boolean}>();
@@ -23,35 +30,51 @@ export function ProviderLogin({account,onSuccess}: Props) {
   const onSignedIn = useRef(onSuccess);
   onSignedIn.current = onSuccess;
   const link = Boolean(account);
+  const linkMethod = useRef(link);
+  linkMethod.current = link;
   useEffect(() => {
     api.providers().then(setProviders).catch(()=>setError('Additional login methods could not load. Reopen to retry.'));
   },[]);
   useEffect(() => {
     const el = target.current;
     if (!providers?.googleClientId || !el) return;
+    const receive = async (credential:string) => {
+      if (!el.isConnected) return;
+      setBusy(true);
+      try {
+        const result = await api.providerLogin('google',{googleCredential:credential},linkMethod.current);
+        onSignedIn.current(result.user);
+      } catch(e) { setError(e instanceof Error ? e.message : 'Google sign-in failed.'); }
+      finally { setBusy(false); }
+    };
     const initialize = () => {
       if (!el.isConnected) return;
-      const gis = (window as Window & {google?: {accounts:{id:GoogleIdentity}}}).google?.accounts.id;
+      const gis = window.google?.accounts.id;
       if (!gis) return setError('Google sign-in could not load.');
-      gis.initialize({client_id:providers.googleClientId,callback: async ({credential}) => {
-        if (!el.isConnected) return;
-        setBusy(true);
-        try {
-          const result = await api.providerLogin('google',{googleCredential:credential},link);
-          onSignedIn.current(result.user);
-        } catch(e) { setError(e instanceof Error ? e.message : 'Google sign-in failed.'); }
-        finally { setBusy(false); }
-      }});
+      handleGoogleCredential = receive;
+      if (googleClientId !== providers.googleClientId) {
+        gis.initialize({
+          client_id:providers.googleClientId,
+          callback:({credential})=>handleGoogleCredential?.(credential),
+        });
+        googleClientId = providers.googleClientId;
+      }
       gis.renderButton(el,{theme:'outline', size:'large', text:'continue_with'});
     };
-    if ('google' in window && (window as any).google?.accounts?.id) { initialize(); return; }
-    const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.onload = initialize;
-    script.onerror = () => setError('Google sign-in could not load.');
-    document.head.append(script);
-    return () => script.remove();
-  },[providers,link]);
+    let script: HTMLScriptElement | undefined;
+    if (window.google?.accounts?.id) initialize();
+    else {
+      script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.onload = initialize;
+      script.onerror = () => setError('Google sign-in could not load.');
+      document.head.append(script);
+    }
+    return () => {
+      if (handleGoogleCredential === receive) handleGoogleCredential = undefined;
+      script?.remove();
+    };
+  },[providers]);
   useEffect(() => {
     if (retry <= 0) return;
     const timer = setTimeout(()=>setRetry(retry-1),1000);

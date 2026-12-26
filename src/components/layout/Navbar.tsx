@@ -23,8 +23,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavigate,
   currentRoute
 }) => {
-  const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [roleModalOpen, setRoleModalOpen] = useState(false);
   const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
@@ -56,18 +54,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     };
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
-  }, []);
-
-  useEffect(() => {
-    let lastY = window.scrollY;
-    const handleScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 20);
-      setHidden(y > lastY && y > 240);
-      lastY = y;
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   useEffect(() => {
@@ -169,26 +155,22 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header
-        style={{ transform: hidden ? 'translateY(-110%)' : 'translateY(0)', transition: 'transform 0.5s cubic-bezier(0.16,1,0.3,1), padding 0.3s, background 0.3s' }}
-        className={`fixed top-0 left-0 right-0 z-40 ${
-          scrolled ? 'glass-nav py-3 border-b border-navy-900/10 shadow-sm' : 'bg-transparent py-5'
-        }`}
-      >
+      <header className="fixed top-0 left-0 right-0 z-40 bg-cream-50 py-2.5 border-b border-navy-900/10 shadow-sm">
         <div className="w-full max-w-[1700px] mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
           {/* Brand Logo & 99acres Location Dropdown */}
           <div className="flex items-center gap-2 sm:gap-3">
             <a
               href="#home"
+              aria-label="TrustNest home"
               onClick={(e) => handleLinkClick(e, 'home')}
-              className="flex items-center gap-2.5 group cursor-pointer text-left focus:outline-none"
+              className="flex items-center gap-1.5 sm:gap-2.5 group cursor-pointer text-left"
             >
-              <div className="w-10 h-10 rounded-2xl bg-navy-900 flex items-center justify-center text-orange-500 shadow-md group-hover:scale-105 transition-transform">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-navy-900 flex items-center justify-center text-orange-500 shadow-md group-hover:scale-105 transition-transform">
                 <ShieldCheck className="w-6 h-6 stroke-[2.2]" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5 leading-none">
-                  <span className="font-display text-base sm:text-xl font-bold text-navy-900 tracking-tight">
+                  <span className="hidden min-[360px]:inline font-display text-base sm:text-xl font-bold text-navy-900 tracking-tight">
                     TrustNest
                   </span>
                   <span className="hidden xl:inline text-[10px] font-extrabold uppercase px-1.5 py-0.5 bg-orange-500 text-white rounded-md tracking-wider">
@@ -358,7 +340,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </a>
 
-            <button className="text-xs font-bold text-orange-700 cursor-pointer" onClick={() => setPlans(true)}>Plans</button>
+            <button type="button" aria-haspopup="dialog" aria-expanded={plans}
+              className="min-h-11 min-w-11 px-1 sm:px-2 rounded-xl text-xs font-bold text-orange-800 hover:bg-orange-500/10 cursor-pointer"
+              onClick={() => setPlans(true)}>Plans</button>
             <button
               type="button"
               onClick={() => { setAuthTab('login'); setAuthError(''); setRoleModalOpen(true); }}

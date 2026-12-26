@@ -14,6 +14,10 @@ interface SubscriptionModalProps {
 
 declare global { interface Window { Razorpay?: new (opts: Record<string, unknown>) => { open: () => void; on: (ev: string, cb: () => void) => void } } }
 
+const expiryDate = (timestamp:string) => new Date(timestamp).toLocaleDateString('en-IN', {
+  day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Kolkata',
+});
+
 function loadRazorpayScript(): Promise<void> {
   if (window.Razorpay) return Promise.resolve();
   return new Promise((resolve, reject) => {
@@ -62,14 +66,37 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const [active,setActive] = useState<{planId:string;expiresAt:string}[]>([]);
-  const refresh = () => api.getMySubscriptions().then(result=>setActive(result.active)).catch(()=>setActive([]));
+  const [membership,setMembership] = useState<Awaited<ReturnType<typeof api.getMySubscriptions>> | null>(null);
+  const [statusError,setStatusError] = useState(false);
+  const [checking,setChecking] = useState(false);
+  const requestId = React.useRef(0);
+  const refresh = React.useCallback(async () => {
+    const id = ++requestId.current;
+    setChecking(true);
+    setStatusError(false);
+    try {
+      const data = await api.getMySubscriptions();
+      if (id === requestId.current) setMembership(data);
+    } catch {
+      if (id === requestId.current) setStatusError(true);
+    } finally {
+      if (id === requestId.current) setChecking(false);
+    }
+  },[]);
   React.useEffect(()=>{
     setResult(null);
+    setMembership(null);
+    setStatusError(false);
+    setChecking(false);
     if (isOpen && api.getToken()) void refresh();
-    else setActive([]);
-  },[isOpen]);
+    return () => { requestId.current++; };
+  },[isOpen,refresh]);
+  const active = membership?.active ?? [];
+  const alreadyActive = active.some(a => a.planId === selectedPlan.id);
+  const unavailable = selectedPlan.priceINR > 0 && membership?.paymentsEnabled === false;
+  const blocked = busy || Boolean(api.getToken() && (checking || !membership || statusError || alreadyActive || unavailable));
   const subscribe = async () => {
+    if (blocked) return;
     setResult(null);
     if (!api.getToken()) {
       onClose();
@@ -86,7 +113,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
         }
         const done = await api.confirmPlan(checkout.subscriptionId, payment);
         if(done.status!=='ACTIVE') throw new Error('This payment was refunded or is inactive.');
-        setResult({ ok: true, text: `${selectedPlan.name} is active until ${new Date(done.expiresAt).toLocaleDateString('en-IN')}.` });
+        setResult({ ok: true, text: `${selectedPlan.name} is active until ${expiryDate(done.expiresAt)}.` });
       } else {
         setResult({ ok: true, text: `${selectedPlan.name} is active on your account.` });
       }
@@ -152,13 +179,15 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 bg-white rounded-2xl border border-navy-900/10">
           <div><span className="text-xs text-navy-700">Selected: </span><span className="font-extrabold text-navy-900">{selectedPlan.name}</span><span className="text-xs text-orange-600 font-bold ml-2">{selectedPlan.priceINR === 0 ? '(Free)' : `${formatINR(selectedPlan.priceINR)}`}</span></div>
-          <button type="button" onClick={subscribe} disabled={busy || active.some(a=>a.planId===selectedPlan.id)} className="disabled:opacity-60 px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-extrabold rounded-xl text-xs cursor-pointer transition-colors">
-            {busy ? 'Please wait…' : !api.getToken() ? 'Login to subscribe' : active.some(a=>a.planId===selectedPlan.id) ? 'Active plan' : selectedPlan.priceINR === 0 ? 'Select free plan' : 'Subscribe'}
+          <button type="button" onClick={subscribe} disabled={blocked} className="disabled:opacity-60 px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-extrabold rounded-xl text-xs cursor-pointer transition-colors">
+            {busy ? 'Please wait…' : !api.getToken() ? 'Login to subscribe' : checking ? 'Checking plan…' : statusError ? 'Status unavailable' : alreadyActive ? 'Active plan' : unavailable ? 'Payments unavailable' : selectedPlan.priceINR === 0 ? 'Select free plan' : 'Subscribe'}
           </button>
         </div>
         {api.getToken() && <div className="mt-3 text-xs">
-          {active.map((a,index)=><p key={index}>Active · {[...BUYER_SUBSCRIPTION_PLANS,...SELLER_SUBSCRIPTION_PLANS].find(p=>p.id===a.planId)?.name} until {new Date(a.expiresAt).toLocaleDateString('en-IN')}</p>)}
-          <button type="button" onClick={refresh} className="underline mt-2">Refresh payment status</button>
+          {active.map(a=><p key={a.id}>Active · {[...BUYER_SUBSCRIPTION_PLANS,...SELLER_SUBSCRIPTION_PLANS].find(p=>p.id===a.planId)?.name} until {expiryDate(a.expiresAt)}</p>)}
+          {statusError && <p role="alert">We could not check your plan. Refresh your payment status before trying again.</p>}
+          {!statusError && unavailable && !alreadyActive && <p role="status">Online payments are currently unavailable. You can still use your free allowance.</p>}
+          <button type="button" disabled={busy || checking} onClick={refresh} className="underline mt-2">Refresh payment status</button>
         </div>}
         {result && (
           <p role="status" className={`mt-4 p-3 border text-sm rounded-xl ${result.ok ? 'bg-navy-50 border-navy-200 text-navy-900' : 'bg-amber-50 border-amber-300 text-amber-950'}`}>
